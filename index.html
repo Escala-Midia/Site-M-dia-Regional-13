@@ -157,7 +157,7 @@ input[type=file]::file-selector-button{border:0;border-radius:10px;background:va
 button,.hit,.who button,.cal button{-webkit-tap-highlight-color:transparent;transition:transform .14s cubic-bezier(.3,.7,.4,1),background-color .18s,box-shadow .22s,filter .18s,color .18s}
 button:active:not(:disabled){transform:scale(.95)}
 .btn:active,.who button:active,.tabs button:active{transform:scale(.97)}
-@media (hover:hover){.btn:hover,.btn2:hover,.pill:hover,.who button:hover,.ib:hover,.qb:hover{filter:brightness(1.12)}.tabs button:not(.on):hover{color:var(--tx);background:#ffffff0d}}
+@media (hover:hover){.btn:hover,.btn2:hover,.pill:hover,.who button:hover,.ib:hover{filter:brightness(1.12)}.tabs button:not(.on):hover{color:var(--tx);background:#ffffff0d}}
 @media (prefers-reduced-motion:reduce){button,.hit,.who button,.cal button{transition:none}button:active:not(:disabled){transform:none}.crown{animation:none!important}}
 
 /* ===== Barra inferior flutuante, translúcida ===== */
@@ -169,11 +169,38 @@ button:active:not(:disabled){transform:scale(.95)}
 .top>.row:last-child{flex:none}
 @media (max-width:380px){.top .ib{width:40px;height:40px;min-height:40px}.top>.row:last-child{gap:4px!important}}
 
-/* ===== Acesso rápido (Games e XP bloqueados) ===== */
-.qa{display:flex;gap:6px;flex:none}
-.qb{position:relative;color:var(--mut)}
-.qb .qk{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--card);border:2px solid var(--bg);display:grid;place-items:center;color:var(--warn)}
-@media (max-width:380px){.qa{gap:4px}}
+/* ===== Itens bloqueados do menu (Games e XP) ===== */
+.drawer .mi .mk{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffffff14;color:var(--warn);flex:none}
+.drawer .mi.lk .ml{opacity:.85}
+
+/* ===== Games (pixel art) ===== */
+.gx{font-family:"Press Start 2P",ui-monospace,monospace;color:#f6e7b4;image-rendering:pixelated;padding:6px 0 24px}
+.gx *{border-radius:0!important}
+.gt{font-family:inherit;font-size:16px;line-height:1.5;text-align:center;color:#f0c24b;text-shadow:3px 3px 0 #6d55e0;margin:12px 0}
+.gbox,.gcard,.gg{background:#14103a;border:4px solid #f0c24b;box-shadow:6px 6px 0 #0b0720;padding:16px;margin:12px 0}
+.gbox h2{font-family:inherit;font-size:12px;color:#f0c24b;margin:0 0 12px}
+.gbox ul{padding-left:16px;font-size:10px;line-height:2}
+.gb{display:block;width:100%;font-family:inherit;font-size:11px;color:#f6e7b4;background:#2b2268;border:4px solid #8a76f0;box-shadow:4px 4px 0 #0b0720;padding:14px 8px;margin:12px 0;cursor:pointer;min-height:48px}
+.gb.on{background:#6d55e0}.gb.go{background:#f0c24b;color:#0b0720;border-color:#fff3c4}
+.gb:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #0b0720}
+.gcard{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
+.gcp img,.gcp .av{border:4px solid #f0c24b;border-radius:0!important}
+.gcn b{display:block;font-size:11px;line-height:1.5}.gcn span{font-size:10px;color:#8a76f0}
+.gcard dl{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.gcard dt{font-size:7px;color:#8a76f0;line-height:1.6}.gcard dd{margin:4px 0 0;font-size:12px;color:#f0c24b}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gg{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 6px;font-family:inherit;font-size:8px;line-height:1.6;color:#f6e7b4;margin:0;cursor:pointer;min-height:48px}
+.gg i{width:48px;height:48px;display:block}.gg svg{width:100%;height:100%}
+.gg.lk{border-color:#6b6788;color:#9a96b8;filter:saturate(.6)}
+.gn{font-size:10px;color:#8a76f0;margin-bottom:12px}
+.gword{font-size:18px;line-height:1.6;text-align:center;padding:22px 6px;border:4px dashed #8a76f0;margin:8px 0;word-break:break-word}
+.gword.ok{color:#5df08a;border-color:#5df08a}.gword.er{color:#ff7a7a;border-color:#ff7a7a;font-size:12px}
+.gh{font-size:9px;text-align:center;color:#8a76f0;line-height:1.8}
+.gtime{height:16px;border:4px solid #f6e7b4;background:#0b0720;margin:8px 0}.gtime i{display:block;height:100%;width:100%;background:#f0c24b}
+.gin{width:100%;font-family:inherit;font-size:14px;background:#0b0720;color:#f6e7b4;border:4px solid #8a76f0;padding:14px 8px;margin:8px 0}
+.gst{margin:10px 0;font-size:10px;line-height:1.9}.gst span{color:#8a76f0}.gst b{display:block;font-size:16px;color:#f0c24b}.gst p{margin:4px 0;font-size:9px}
+.gst.ok p{color:#5df08a}.gst.er p{color:#ff7a7a}
+@media (prefers-reduced-motion:reduce){.gb:active{transform:none}}
 
 /* ===== Ranking ===== */
 .pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:16px 0 8px}
@@ -885,7 +912,7 @@ function shareCard(){
 /* ===== LIGAÇÃO COM O SUPABASE ===== */
 const SB='https://gfhmygmmfficrwoqdegf.supabase.co';
 const SBKEY='sb_publishable_xAwkn-XF77GNbPtsaLmNag_p7nDr8Na';
-const KEYS=['escalas','avisos','pedidos','sugestoes','pessoas','funcoes','senhas','fotos','indisp','crachas','desafios','rkZero'];
+const KEYS=['escalas','avisos','pedidos','sugestoes','pessoas','funcoes','senhas','fotos','indisp','crachas','desafios','rkZero','jogo'];
 let snap={},rts={},syncT=new Set(),busy=false,again=false,dirty=false,pendingR=false,online=false,timer=null;
 async function sbReq(method,path,body,prefer){
  const h={apikey:SBKEY,'Content-Type':'application/json'};if(prefer)h.Prefer=prefer;
@@ -977,8 +1004,8 @@ function render(){
  if(!me){app.innerHTML=login();return}
  const s=SECTIONS.find(x=>x.k===tab&&vis(x))||SECTIONS[0];tab=s.k;
  if(tab==='avisos'||tab==='notificacoes'){novos=new Set(naoLidos().map(a=>a.id));let ch=0;S.avisos.forEach(a=>{a.lido=a.lido||[];if(!a.lido.includes(me)){a.lido.push(me);ch=1}});if(tab==='notificacoes'&&dsMarcar())ch=1;if(ch)save()}
- const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
- const top=`<header class="top">${who(p,38)}${quickAccess()}<div class="row" style="gap:6px">${themeBtn()}${iconBtn('notificacoes','Notificações',ICO.bell,notifCount())}${iconBtn('pendencias','Pendências',ICO.alvo,pendCount())}<button class="btn2 ib" data-act="menu" aria-label="Abrir menu" aria-expanded="${menu}">${ICO.menu}</button></div></header>`;
+ xpLogin();const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
+ const top=`<header class="top">${who(p,38)}<div class="row" style="gap:6px">${themeBtn()}${iconBtn('notificacoes','Notificações',ICO.bell,notifCount())}${iconBtn('pendencias','Pendências',ICO.alvo,pendCount())}<button class="btn2 ib" data-act="menu" aria-label="Abrir menu" aria-expanded="${menu}">${ICO.menu}</button></div></header>`;
  const nav=`<nav class="tabs" aria-label="Seções">${BAR.map(([k,l])=>`<button data-act="go" data-t="${k}" class="${tab===k?'on':''}">${l}${k==='avisos'&&tab!=='avisos'?dot:''}</button>`).join('')}</nav>`;
  const dr=menu?drawerHTML(p):'';
  app.innerHTML=top+s.v()+nav+dr;
@@ -1279,7 +1306,7 @@ function rkPts(id){
  S.escalas.forEach(e=>{if(e.date<hoje()&&e.date>z.d&&e.assign.some(a=>a.who===id&&a.status==='ok'))e1++});
  S.pedidos.forEach(p=>p.para.forEach(a=>{if(a.who===id&&a.status==='feito'&&(a.feitoT?a.feitoT>=z.t:(a.feitoEm||'')>z.d))pd++}));
  dsL().forEach(d=>{if(d.status==='concluido'&&d.aceitoPor===id&&d.conc&&d.conc.t>=z.t)ds++});
- return {esc:e1,ped:pd,des:ds,pts:e1*PT.escala+pd*PT.pedido+ds*PT.desafio};
+ const xp=(S.jogo&&S.jogo.xp&&S.jogo.xp[id])||0;return {esc:e1,ped:pd,des:ds,xp,pts:e1*PT.escala+pd*PT.pedido+ds*PT.desafio+xp};
 }
 const rkList=()=>PEOPLE.map(p=>({p,...rkPts(p.id)})).sort((a,b)=>b.pts-a.pts||b.des-a.des||a.p.nome.localeCompare(b.p.nome,'pt-BR'));
 function rkCard(full){
@@ -1409,9 +1436,6 @@ function dsFinal(id){
  t.focus();
 }
 
-/* ===== Acesso rápido (Games e XP bloqueados) ===== */
-const quickAccess=()=>`<div class="qa" role="group" aria-label="Acesso rápido"><button class="btn2 ib qb" data-act="bloq" data-n="Games" aria-label="Games (bloqueado)">${lu('gamepad',22)}<span class="qk">${lu('lock',10)}</span></button><button class="btn2 ib qb" data-act="bloq" data-n="XP" aria-label="XP (bloqueado)">${lu('xp',22)}<span class="qk">${lu('lock',10)}</span></button></div>`;
-
 /* ===== Ações novas ===== */
 Object.assign(act,{
  tema:()=>alternarTema(),
@@ -1467,6 +1491,109 @@ Object.assign(act,{
 
 </script>
 <script>
+/* ===== Games: Jogo das Palavras (v1) ===== */
+const T_VER=1000,T_ESC=10000,XP_ACERTO=2;
+const LIVROS=[['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['Deuteronômio',34],['Josué',24],['Juízes',21],['Rute',4],['1 Samuel',31],['2 Samuel',24],['1 Reis',22],['2 Reis',25],['1 Crônicas',29],['2 Crônicas',36],['Esdras',10],['Neemias',13],['Ester',10],['Jó',42],['Salmos',150],['Provérbios',31],['Eclesiastes',12],['Cantares',8],['Isaías',66],['Jeremias',52],['Lamentações',5],['Ezequiel',48],['Daniel',12],['Oseias',14],['Joel',3],['Amós',9],['Obadias',1],['Jonas',4],['Miqueias',7],['Naum',3],['Habacuque',3],['Sofonias',3],['Ageu',2],['Zacarias',14],['Malaquias',4],['Mateus',28],['Marcos',16],['Lucas',24],['João',21],['Atos',28],['Romanos',16],['1 Coríntios',16],['2 Coríntios',13],['Gálatas',6],['Efésios',6],['Filipenses',4],['Colossenses',4],['1 Tessalonicenses',5],['2 Tessalonicenses',3],['1 Timóteo',6],['2 Timóteo',4],['Tito',3],['Filemom',1],['Hebreus',13],['Tiago',5],['1 Pedro',5],['2 Pedro',3],['1 João',5],['2 João',1],['3 João',1],['Judas',1],['Apocalipse',22]];
+const ALTS={'Cantares':['canticodoscanticos','canticos']};
+const gnorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+let gm={v:'home',surv:false},gt=null,gj=null;
+const gmG=()=>{S.jogo=S.jogo||{};S.jogo.xp=S.jogo.xp||{};S.jogo.rec=S.jogo.rec||{};return S.jogo};
+const gmRec=id=>Object.assign({pts:0,cer:0,err:0,tempo:0},gmG().rec[id]);
+const gmXP=id=>gmG().xp[id]||0;
+const gmFmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'h ':'')+m+'min '+(s%60)+'s'};
+function gmFonte(){if($('gmf'))return;const l=document.createElement('link');l.id='gmf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap';document.head.appendChild(l)}
+const PX={
+ livro:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0720" d="M1 1h14v14H1z"/><path fill="#6d55e0" d="M2 2h12v12H2z"/><path fill="#8a76f0" d="M2 2h12v2H2z"/><path fill="#f6e7b4" d="M4 4h8v9H4z"/><path fill="#f0c24b" d="M7 5h2v6H7zM6 6h4v2H6z"/></svg>',
+ lock:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0720" d="M4 1h8v7H4z"/><path fill="#6b6788" d="M5 2h6v6H5z"/><path fill="#0b0720" d="M6 3h4v5H6z"/><path fill="#0b0720" d="M2 7h12v8H2z"/><path fill="#f0c24b" d="M3 8h10v6H3z"/><path fill="#0b0720" d="M7 10h2v3H7z"/></svg>'};
+function gamesV(){
+ gmFonte();const p=P(me),r=gmRec(me);
+ if(gm.v==='regras')return `<div class="gx"><h1 class="gt">JOGO DAS PALAVRAS</h1><div class="gbox"><h2>REGRAS</h2><ul><li>O livro aparece por ${T_VER/1000} segundo.</li><li>Depois some e você tem ${T_ESC/1000} segundos para escrever.</li><li>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</li><li>Não importa maiúscula, minúscula ou acento.</li><li><b>Sobrevivência:</b> escreva livro + capítulo + versículo (só números, sem dividir).</li><li>O jogo só termina quando você tocar em <b>Desistir</b>.</li></ul><button class="gb ${gm.surv?'on':''}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb go" data-act="gmstart">▶ INICIAR</button><button class="gb" data-act="gmhome">◀ VOLTAR</button></div></div>`;
+ if(gm.v==='jogo')return `<div class="gx"><div id="gm" class="gbox"></div></div>`;
+ if(gm.v==='fim'&&gj){const j=gj;return `<div class="gx"><h1 class="gt">FIM DE JOGO</h1><div class="gbox"><div class="gst"><span>PONTOS</span><b>${j.pts}</b></div><div class="gst"><span>TEMPO</span><b>${gmFmt(j.tempo)}</b></div><div class="gst ok"><span>CERTAS (${j.cer.length})</span><p>${j.cer.map(esc).join(', ')||'—'}</p></div><div class="gst er"><span>ERRADAS (${j.err.length})</span><p>${j.err.map(esc).join(', ')||'—'}</p></div><button class="gb go" data-act="gmregras">↻ JOGAR DE NOVO</button><button class="gb" data-act="gmhome">◀ VOLTAR</button></div></div>`}
+ return `<div class="gx"><h1 class="gt">GAMES</h1><div class="gcard"><div class="gcp">${av(p,64)}</div><div class="gcn"><b>${esc(dn(p))}</b><span>${gmXP(me)} XP</span></div><dl><div><dt>PONTUAÇÃO MÁX.</dt><dd>${r.pts}</dd></div><div><dt>MÁX. CERTAS</dt><dd>${r.cer}</dd></div><div><dt>MÁX. ERRADAS</dt><dd>${r.err}</dd></div><div><dt>TEMPO TOTAL</dt><dd>${gmFmt(r.tempo)}</dd></div></dl></div><div class="g3"><button class="gg" data-act="gmregras"><i>${PX.livro}</i><span>JOGO DAS PALAVRAS</span></button><button class="gg lk" data-act="gmlock"><i>${PX.lock}</i><span>JOGO 2</span></button><button class="gg lk" data-act="gmlock"><i>${PX.lock}</i><span>JOGO 3</span></button></div></div>`;
+}
+function gmPaint(h){const g=$('gm');if(g)g.innerHTML=h}
+function gmBar(){const t=Date.now()-gj.t0,f=Math.max(0,1-t/T_ESC),b=$('gmb');if(b)b.style.width=f*100+'%';if(t>=T_ESC)gmEnvia(true)}
+function gmNext(){
+ clearInterval(gt);dirty=true;
+ if(!gj.fila.length)gj.fila=LIVROS.map((_,i)=>i).sort(()=>Math.random()-.5);
+ gj.l=LIVROS[gj.fila.pop()];gj.n++;gj.cap=null;gj.ok=false;
+ gmPaint(`<div class="gn">#${gj.n}${gm.surv?' · SOBREVIVÊNCIA':''}</div><div class="gword">${esc(gj.l[0])}</div><p class="gh">MEMORIZE!</p><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
+ gj.ph='ver';setTimeout(()=>{if(gj&&gj.ph==='ver'&&gj.l)gmEscreve()},T_VER);
+}
+function gmEscreve(){
+ gj.ph='esc';gj.t0=Date.now();
+ gmPaint(`<div class="gn">#${gj.n}${gm.surv?' · SOBREVIVÊNCIA':''}</div><div class="gword">?</div><div class="gtime"><i id="gmb"></i></div><p class="gh" id="gmh">${gm.surv?'LIVRO + CAPÍTULO':'ESCREVA O LIVRO'}</p><input id="gmi" class="gin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Resposta"><button class="gb go" data-act="gmsend">OK</button><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
+ const i=$('gmi');if(i)i.focus();gt=setInterval(gmBar,100);
+}
+function gmEnvia(fim){
+ if(!gj||gj.ph!=='esc')return;
+ const i=$('gmi'),v=i?i.value:'';let ok=false;
+ if(!gm.surv){const n=gnorm(v),bk=gnorm(gj.l[0]);ok=n===bk||(ALTS[gj.l[0]]||[]).includes(n)}
+ else if(gj.cap!==null){ok=/^\d+$/.test(gnorm(v))&&+gnorm(v)>=1}
+ else{const n=gnorm(v),bk=gnorm(gj.l[0]);ok=false}
+ gmResp(ok,fim)
+}
+function gmResp(ok,fim){
+ clearInterval(gt);gj.ph='fb';
+ const nome=gm.surv?gj.l[0]+' (capítulos: 1–'+gj.l[1]+')':gj.l[0];
+ if(ok){gj.pts+=XP_ACERTO;gj.cer.push(gj.l[0]);gmG().xp[me]=gmXP(me)+XP_ACERTO}else gj.err.push(gj.l[0]);
+ gmPaint(`<div class="gn">#${gj.n}</div><div class="gword ${ok?'ok':'er'}">${ok?'✔ +'+XP_ACERTO+' XP':'✖ '+esc(nome)}</div><p class="gh">${gj.pts} PONTOS</p><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
+ setTimeout(()=>{if(gj&&gj.ph==='fb')gmNext()},ok?600:1400);
+}
+document.addEventListener('input',e=>{
+ if(e.target.id!=='gmi'||!gm.surv||!gj||gj.cap!==null)return;
+ const n=gnorm(e.target.value),bk=gnorm(gj.l[0]);
+ if(!n.startsWith(bk))return;
+ const r=n.slice(bk.length);
+ if(/^\d+$/.test(r)){const c=+r;if(c>=1&&c<=gj.l[1]&&c*10>gj.l[1])gmCap(c)}
+});
+function gmCap(c){gj.cap=c;const i=$('gmi');if(i){i.value='';i.focus()}const h=$('gmh');if(h)h.textContent='CAP. '+c+' OK · AGORA O VERSÍCULO'}
+document.addEventListener('keydown',e=>{
+ if(e.target.id!=='gmi'||e.key!=='Enter')return;e.preventDefault();
+ if(gm.surv&&gj.cap===null){const n=gnorm(e.target.value),bk=gnorm(gj.l[0]);const r=n.startsWith(bk)?n.slice(bk.length):'';if(/^\d+$/.test(r)&&+r>=1&&+r<=gj.l[1])gmCap(+r);else gmResp(false);return}
+ gmEnvia(false)
+});
+Object.assign(act,{
+ gmregras:()=>{gm.v='regras';render();scrollTo(0,0)},
+ gmhome:()=>{gm.v='home';render();scrollTo(0,0)},
+ gmlock:()=>toast('Jogo indisponível'),
+ gmsurv:()=>{gm.surv=!gm.surv;render()},
+ gmstart:()=>{gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null};render();gmNext()},
+ gmsend:()=>{const i=$('gmi');if(i)i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},
+ gmquit:()=>{
+  clearInterval(gt);if(!gj)return;gj.ph='x';
+  gj.tempo=(Date.now()-gj.t)/1000;
+  const r=gmRec(me),R={pts:Math.max(r.pts,gj.pts),cer:Math.max(r.cer,gj.cer.length),err:Math.max(r.err,gj.err.length),tempo:r.tempo+gj.tempo};
+  gmG().rec[me]=R;gm.v='fim';dirty=false;save();render();scrollTo(0,0)}
+});
+</script>
+<script>
+/* ===== Aba XP ===== */
+const XP_LOGIN=5;
+function xpLogin(){
+ if(!me)return;const g=gmG();g.login=g.login||{};
+ const l=g.login[me]||{d:'',seq:0},h=hoje();if(l.d===h)return;
+ const ontem=ld(new Date(Date.now()-864e5)),seq=l.d===ontem?l.seq+1:1;
+ g.login[me]={d:h,seq,max:Math.max(l.max||0,seq)};g.xp[me]=gmXP(me)+XP_LOGIN;save();
+}
+function xpV(){
+ const p=P(me),xp=gmXP(me),lv=Math.floor(xp/100)+1,pr=xp%100,l=((gmG().login||{})[me])||{d:'',seq:0},on=l.d===hoje();
+ return `<h1>XP</h1>
+ <section class="card"><div class="row sp wr"><h2 style="margin:0">Seu XP</h2><span class="pill">Nível ${lv}</span></div>
+ <p style="font-size:34px;font-weight:800;margin:10px 0 4px">${xp} <span class="mut" style="font-size:15px;font-weight:600">XP</span></p>
+ <div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}" style="height:12px;border-radius:99px;background:#ffffff14;overflow:hidden"><div style="height:100%;width:${pr}%;background:linear-gradient(90deg,var(--ac),#8a5cc7)"></div></div>
+ <p class="mut" style="margin:8px 0 0">Faltam ${100-pr} XP para o nível ${lv+1}</p></section>
+ <section class="card"><h2 style="margin:0 0 10px">Login diário</h2>
+ <div class="row" style="gap:14px;align-items:center"><span style="position:relative;display:inline-flex">${av(p,64)}<span style="position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--bg);color:${on?'#ff7a1a':'var(--mut)'};${on?'filter:drop-shadow(0 0 6px #ff7a1a99)':'opacity:.55'}" role="img" aria-label="${on?'Sequência ativa':'Sequência desativada'}">${lu('flame',20)}</span></span>
+ <div><b>${esc(dn(p))}</b><p class="mut" style="margin:4px 0 0">${on?'Login de hoje feito · '+l.seq+' dia'+(l.seq>1?'s':'')+' seguido'+(l.seq>1?'s':''):'Sem login hoje. O foguinho está apagado.'}</p>${l.max?`<p class="mut" style="margin:2px 0 0">Maior sequência: ${l.max}</p>`:''}</div></div></section>
+ <section class="card"><h2 style="margin:0 0 10px">Como ganhar XP</h2>
+ <div class="rkr"><span class="rkname">Login diário</span><span class="pill">+${XP_LOGIN} XP</span></div>
+ <div class="rkr"><span class="rkname">Jogo das Palavras (por palavra certa)</span><span class="pill">+${XP_ACERTO} XP</span></div>
+ <p class="mut" style="margin:10px 0 0">Seu XP entra direto no ranking geral do Início.</p></section>`;
+}
+</script>
+<script>
 /* Menu lateral: lista de seções (carregar depois de todas as telas) */
 /* MENU: para criar uma nova funcionalidade, adicione um item em SECTIONS.
    Ele aparece sozinho no menu lateral para quem tiver permissão (show).
@@ -1486,6 +1613,8 @@ const SECTIONS=[
  {k:'pedidos',l:'Mural de pedidos',v:pedidos,i:'message-heart',g:'nav'},
  {k:'ranking',l:'Ranking',v:rankingV,i:'trophy',g:'nav'},
  {k:'chat',l:'Chat',v:chat,i:'messages-square',g:'nav'},
+ {k:'games',l:'Games',v:gamesV,i:'gamepad',g:'nav'},
+ {k:'xp',l:'XP',v:xpV,i:'xp',g:'nav'},
  {k:'metricas',l:'Minhas métricas',v:metricas,i:'chart',g:'ativ'},
  {k:'disponibilidade',l:'Disponibilidade',v:disponibilidade,i:'calendar-check',g:'ativ'},
  {k:'notificacoes',l:'Notificações',v:notificacoes,i:'bell',g:'ativ'},
@@ -1519,6 +1648,7 @@ const LUCIDE={
  'crown':'<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
  'gamepad':'<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
  'xp':'<rect x="2" y="5" width="20" height="14" rx="4"/><text x="12" y="15.4" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" stroke="none" font-family="Sora,system-ui,sans-serif">XP</text>',
+ 'flame':'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
  'lock':'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
  'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
  'moon':'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -1534,7 +1664,7 @@ function menuBadge(k){
  const n=(k==='avisos'||k==='notificacoes')?naoLidos().length+(k==='notificacoes'?dsNovos().length:0):k==='pendencias'?pendCount():0;
  return n?`<span class="mb" aria-label="${n} novidade${n>1?'s':''}">${n>99?'99+':n}</span>`:'';
 }
-const menuItem=x=>`<button class="mi${tab===x.k?' on':''}" data-act="go" data-t="${x.k}"${tab===x.k?' aria-current="page"':''}><span class="mic">${lu(x.i,20)}</span><span class="ml">${x.l}</span>${menuBadge(x.k)}</button>`;
+const menuItem=x=>x.bloq?`<button class="mi lk" data-act="bloq" data-n="${x.l}" aria-label="${x.l} (bloqueado)"><span class="mic">${lu(x.i,20)}</span><span class="ml">${x.l}</span><span class="mk">${lu('lock',13)}</span></button>`:`<button class="mi${tab===x.k?' on':''}" data-act="go" data-t="${x.k}"${tab===x.k?' aria-current="page"':''}><span class="mic">${lu(x.i,20)}</span><span class="ml">${x.l}</span>${menuBadge(x.k)}</button>`;
 function drawerHTML(p){
  const cls=menuNew?' in':'';menuNew=false;
  const ids=GROUPS.map(g=>g.k),vs=SECTIONS.filter(x=>vis(x)&&!x.hide);
