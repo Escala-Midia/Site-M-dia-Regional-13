@@ -1508,50 +1508,51 @@ const PX={
  lock:'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0720" d="M4 1h8v7H4z"/><path fill="#6b6788" d="M5 2h6v6H5z"/><path fill="#0b0720" d="M6 3h4v5H6z"/><path fill="#0b0720" d="M2 7h12v8H2z"/><path fill="#f0c24b" d="M3 8h10v6H3z"/><path fill="#0b0720" d="M7 10h2v3H7z"/></svg>'};
 function gamesV(){
  gmFonte();const p=P(me),r=gmRec(me);
- if(gm.v==='regras')return `<div class="gx"><h1 class="gt">JOGO DAS PALAVRAS</h1><div class="gbox"><h2>REGRAS</h2><ul><li>O livro aparece por ${T_VER/1000} segundo.</li><li>Depois some e você tem ${T_ESC/1000} segundos para escrever.</li><li>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</li><li>Não importa maiúscula, minúscula ou acento.</li><li><b>Sobrevivência:</b> escreva livro + capítulo + versículo (só números, sem dividir).</li><li>O jogo só termina quando você tocar em <b>Desistir</b>.</li></ul><button class="gb ${gm.surv?'on':''}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb go" data-act="gmstart">▶ INICIAR</button><button class="gb" data-act="gmhome">◀ VOLTAR</button></div></div>`;
+ if(gm.v==='regras')return `<div class="gx"><h1 class="gt">JOGO DAS PALAVRAS</h1><div class="gbox"><h2>REGRAS</h2><ul><li>O livro aparece na tela e você tem ${T_ESC/1000} segundos para escrever o nome.</li><li>Não precisa tocar no campo nem em OK: ao escrever certo, a resposta é enviada sozinha.</li><li>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</li><li>Não importa maiúscula, minúscula ou acento.</li><li><b>Sobrevivência:</b> escreva livro + capítulo + versículo (só números, sem dividir).</li><li>O jogo só termina quando você tocar em <b>Desistir</b>.</li></ul><button class="gb ${gm.surv?'on':''}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb go" data-act="gmstart">▶ INICIAR</button><button class="gb" data-act="gmhome">◀ VOLTAR</button></div></div>`;
  if(gm.v==='jogo')return `<div class="gx"><div id="gm" class="gbox"></div></div>`;
  if(gm.v==='fim'&&gj){const j=gj;return `<div class="gx"><h1 class="gt">FIM DE JOGO</h1><div class="gbox"><div class="gst"><span>PONTOS</span><b>${j.pts}</b></div><div class="gst"><span>TEMPO</span><b>${gmFmt(j.tempo)}</b></div><div class="gst ok"><span>CERTAS (${j.cer.length})</span><p>${j.cer.map(esc).join(', ')||'—'}</p></div><div class="gst er"><span>ERRADAS (${j.err.length})</span><p>${j.err.map(esc).join(', ')||'—'}</p></div><button class="gb go" data-act="gmregras">↻ JOGAR DE NOVO</button><button class="gb" data-act="gmhome">◀ VOLTAR</button></div></div>`}
  return `<div class="gx"><h1 class="gt">GAMES</h1><div class="gcard"><div class="gcp">${av(p,64)}</div><div class="gcn"><b>${esc(dn(p))}</b><span>${gmXP(me)} XP</span></div><dl><div><dt>PONTUAÇÃO MÁX.</dt><dd>${r.pts}</dd></div><div><dt>MÁX. CERTAS</dt><dd>${r.cer}</dd></div><div><dt>MÁX. ERRADAS</dt><dd>${r.err}</dd></div><div><dt>TEMPO TOTAL</dt><dd>${gmFmt(r.tempo)}</dd></div></dl></div><div class="g3"><button class="gg" data-act="gmregras"><i>${PX.livro}</i><span>JOGO DAS PALAVRAS</span></button><button class="gg lk" data-act="gmlock"><i>${PX.lock}</i><span>JOGO 2</span></button><button class="gg lk" data-act="gmlock"><i>${PX.lock}</i><span>JOGO 3</span></button></div></div>`;
 }
 function gmPaint(h){const g=$('gm');if(g)g.innerHTML=h}
+function gmLayout(){gmPaint(`<div class="gn" id="gmn"></div><div class="gword" id="gmw"></div><div class="gtime"><i id="gmb"></i></div><p class="gh" id="gmh"></p><input id="gmi" class="gin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Resposta">${gm.surv?'<button class="gb go" data-act="gmsend">OK</button>':''}<button class="gb" data-act="gmquit">✖ DESISTIR</button>`);const i=$('gmi');if(i)i.focus()}
 function gmBar(){const t=Date.now()-gj.t0,f=Math.max(0,1-t/T_ESC),b=$('gmb');if(b)b.style.width=f*100+'%';if(t>=T_ESC)gmEnvia(true)}
 function gmNext(){
  clearInterval(gt);dirty=true;
  if(!gj.fila.length)gj.fila=LIVROS.map((_,i)=>i).sort(()=>Math.random()-.5);
- gj.l=LIVROS[gj.fila.pop()];gj.n++;gj.cap=null;gj.ok=false;
- gmPaint(`<div class="gn">#${gj.n}${gm.surv?' · SOBREVIVÊNCIA':''}</div><div class="gword">${esc(gj.l[0])}</div><p class="gh">MEMORIZE!</p><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
- gj.ph='ver';setTimeout(()=>{if(gj&&gj.ph==='ver'&&gj.l)gmEscreve()},T_VER);
-}
-function gmEscreve(){
- gj.ph='esc';gj.t0=Date.now();
- gmPaint(`<div class="gn">#${gj.n}${gm.surv?' · SOBREVIVÊNCIA':''}</div><div class="gword">?</div><div class="gtime"><i id="gmb"></i></div><p class="gh" id="gmh">${gm.surv?'LIVRO + CAPÍTULO':'ESCREVA O LIVRO'}</p><input id="gmi" class="gin" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-label="Resposta"><button class="gb go" data-act="gmsend">OK</button><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
- const i=$('gmi');if(i)i.focus();gt=setInterval(gmBar,100);
+ gj.l=LIVROS[gj.fila.pop()];gj.n++;gj.cap=null;gj.ph='esc';gj.t0=Date.now();
+ const n=$('gmn'),w=$('gmw'),h=$('gmh'),i=$('gmi');
+ if(n)n.textContent='#'+gj.n+(gm.surv?' · SOBREVIVÊNCIA':'');
+ if(w){w.textContent=gj.l[0];w.className='gword'}
+ if(h)h.textContent=gm.surv?'ESCREVA LIVRO + CAPÍTULO':'ESCREVA O NOME DO LIVRO';
+ if(i){i.value='';i.focus()}
+ gt=setInterval(gmBar,100);
 }
 function gmEnvia(fim){
  if(!gj||gj.ph!=='esc')return;
- const i=$('gmi'),v=i?i.value:'';let ok=false;
- if(!gm.surv){const n=gnorm(v),bk=gnorm(gj.l[0]);ok=n===bk||(ALTS[gj.l[0]]||[]).includes(n)}
- else if(gj.cap!==null){ok=/^\d+$/.test(gnorm(v))&&+gnorm(v)>=1}
- else{const n=gnorm(v),bk=gnorm(gj.l[0]);ok=false}
- gmResp(ok,fim)
+ const i=$('gmi'),v=gnorm(i?i.value:'');let ok=false;
+ if(!gm.surv){const bk=gnorm(gj.l[0]);ok=v===bk||(ALTS[gj.l[0]]||[]).includes(v)}
+ else if(gj.cap!==null)ok=/^\d+$/.test(v)&&+v>=1;
+ gmResp(ok)
 }
-function gmResp(ok,fim){
+function gmResp(ok){
  clearInterval(gt);gj.ph='fb';
- const nome=gm.surv?gj.l[0]+' (capítulos: 1–'+gj.l[1]+')':gj.l[0];
- if(ok){gj.pts+=XP_ACERTO;gj.cer.push(gj.l[0]);gmG().xp[me]=gmXP(me)+XP_ACERTO}else gj.err.push(gj.l[0]);
- gmPaint(`<div class="gn">#${gj.n}</div><div class="gword ${ok?'ok':'er'}">${ok?'✔ +'+XP_ACERTO+' XP':'✖ '+esc(nome)}</div><p class="gh">${gj.pts} PONTOS</p><button class="gb" data-act="gmquit">✖ DESISTIR</button>`);
+ if(ok){gj.pts+=XP_ACERTO;gj.cer.push(gj.l[0]);xpAdd(XP_ACERTO)}else gj.err.push(gj.l[0]);
+ const w=$('gmw'),h=$('gmh'),b=$('gmb');
+ if(w){w.textContent=ok?'✔ +'+XP_ACERTO+' XP':'✖ '+gj.l[0]+(gm.surv?' (1–'+gj.l[1]+')':'');w.className='gword '+(ok?'ok':'er')}
+ if(h)h.textContent=gj.pts+' PONTOS';if(b)b.style.width='0%';
  setTimeout(()=>{if(gj&&gj.ph==='fb')gmNext()},ok?600:1400);
 }
 document.addEventListener('input',e=>{
- if(e.target.id!=='gmi'||!gm.surv||!gj||gj.cap!==null)return;
+ if(e.target.id!=='gmi'||!gj||gj.ph!=='esc')return;
  const n=gnorm(e.target.value),bk=gnorm(gj.l[0]);
- if(!n.startsWith(bk))return;
+ if(!gm.surv){if(n===bk||(ALTS[gj.l[0]]||[]).includes(n))gmResp(true);return}
+ if(gj.cap!==null||!n.startsWith(bk))return;
  const r=n.slice(bk.length);
  if(/^\d+$/.test(r)){const c=+r;if(c>=1&&c<=gj.l[1]&&c*10>gj.l[1])gmCap(c)}
 });
 function gmCap(c){gj.cap=c;const i=$('gmi');if(i){i.value='';i.focus()}const h=$('gmh');if(h)h.textContent='CAP. '+c+' OK · AGORA O VERSÍCULO'}
 document.addEventListener('keydown',e=>{
- if(e.target.id!=='gmi'||e.key!=='Enter')return;e.preventDefault();
+ if(e.target.id!=='gmi'||e.key!=='Enter'||!gj||gj.ph!=='esc')return;e.preventDefault();
  if(gm.surv&&gj.cap===null){const n=gnorm(e.target.value),bk=gnorm(gj.l[0]);const r=n.startsWith(bk)?n.slice(bk.length):'';if(/^\d+$/.test(r)&&+r>=1&&+r<=gj.l[1])gmCap(+r);else gmResp(false);return}
  gmEnvia(false)
 });
@@ -1560,7 +1561,7 @@ Object.assign(act,{
  gmhome:()=>{gm.v='home';render();scrollTo(0,0)},
  gmlock:()=>toast('Jogo indisponível'),
  gmsurv:()=>{gm.surv=!gm.surv;render()},
- gmstart:()=>{gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null};render();gmNext()},
+ gmstart:()=>{gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null,ph:''};render();gmLayout();gmNext()},
  gmsend:()=>{const i=$('gmi');if(i)i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},
  gmquit:()=>{
   clearInterval(gt);if(!gj)return;gj.ph='x';
@@ -1602,7 +1603,7 @@ function xpV(){
 }
 </script>
 <script>
-const CFG_CAMPOS=[['tVer','Tempo para ver o livro (segundos)',0.5,10,0.5],['tEsc','Tempo para escrever (segundos)',3,120,1],['xpAcerto','XP por palavra certa no jogo',0,1000,1],['login','Login diário (XP)',0,1000,1],['b7','Bônus 7 dias seguidos (XP)',0,10000,1],['b15','Bônus 15 dias seguidos (XP)',0,10000,1],['b30','Bônus 30 dias seguidos (XP)',0,10000,1],['escala','Completar escala (XP)',0,10000,1],['desafio','Completar desafio (XP)',0,10000,1],['aviso','Visualizar aviso (XP)',0,1000,1],['sug','Enviar sugestão (XP)',0,1000,1],['aniv','Fazer aniversário (XP)',0,10000,1]];
+const CFG_CAMPOS=[['tEsc','Tempo para escrever (segundos)',3,120,1],['xpAcerto','XP por palavra certa no jogo',0,1000,1],['login','Login diário (XP)',0,1000,1],['b7','Bônus 7 dias seguidos (XP)',0,10000,1],['b15','Bônus 15 dias seguidos (XP)',0,10000,1],['b30','Bônus 30 dias seguidos (XP)',0,10000,1],['escala','Completar escala (XP)',0,10000,1],['desafio','Completar desafio (XP)',0,10000,1],['aviso','Visualizar aviso (XP)',0,1000,1],['sug','Enviar sugestão (XP)',0,1000,1],['aniv','Fazer aniversário (XP)',0,10000,1]];
 Object.assign(act,{cfgsave:()=>{
  if(!lider())return;const c={};
  for(const [k,,mn,mx] of CFG_CAMPOS){const v=parseFloat(String($('cf-'+k).value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx)return toast('Valor inválido em: '+$('cf-'+k).previousSibling.textContent);c[k]=v}
