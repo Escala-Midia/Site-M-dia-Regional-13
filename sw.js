@@ -10,7 +10,7 @@
  *    Supabase e no armazenamento do navegador, que este arquivo não toca.
  * Para publicar uma versão nova: rode  python3 tools/versao.py <número>  (troca o número aqui e no index.html).
  */
-const VERSAO = '17';
+const VERSAO = '20';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const V = '?v=' + VERSAO;
@@ -57,7 +57,7 @@ self.addEventListener('fetch', e => {
   // Páginas: rede primeiro; sem internet (ou rede lenta), usa a cópia guardada.
   if (r.mode === 'navigate') {
     e.respondWith(
-      comLimite(fetch(r), 4000)
+      comLimite(fetch(r, { cache: 'no-store' }), 4000)
         .then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put('index.html', cp)); } return res; })
         .catch(() => caches.match('index.html').then(x => x || caches.match('./')))
     );
