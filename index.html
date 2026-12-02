@@ -47,6 +47,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
 .who{display:grid;gap:10px}
 .who button{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;width:100%}
+.lgb{text-align:center;margin:34px 0 22px}.lgb img{height:170px;max-width:60%;object-fit:contain}
+.lgb.sm{margin:30px 0 10px}.lgb.sm img{height:110px;max-width:none}
+.lgh{text-align:center;margin-top:0}
+.lgt,.lgd,.lgav,.tabs-b{display:none}
 .date{background:var(--card2);border-radius:14px;padding:6px 12px;text-align:center;min-width:56px}
 .date b{display:block;font-size:22px;line-height:1.1}
 .item{display:flex;gap:12px;align-items:flex-start;padding:10px 0}
@@ -474,44 +478,6 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
  .gm-rx{font-size:18px}
 }
 
-/* ===================================================================
-   NOTEBOOKS (a partir de 1024 px): o site inteiro usa a largura e a altura da tela
-   Só vale para telas logadas (body sem .lg) e fora dos Games (que têm layout próprio).
-   Celular e tablet continuam exatamente como antes.
-   =================================================================== */
-@media (min-width:1024px){
- body:not(.gm):not(.lg) main{max-width:min(1280px,calc(100vw - 72px));padding:0 0 118px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:start;align-content:start}
- body:not(.gm):not(.lg) main>*{grid-column:1/-1;min-width:0}
- body:not(.gm):not(.lg) main>.card{grid-column:auto}
- body:not(.gm):not(.lg) main>.card.wide,body:not(.gm):not(.lg) main>.card:only-of-type{grid-column:1/-1}
- body:not(.gm):not(.lg) .top{padding:14px 0}
- body:not(.gm):not(.lg) h1{font-size:28px;margin:6px 0 20px}
- body:not(.gm):not(.lg) .card{padding:22px;margin-bottom:22px}
- body:not(.gm):not(.lg) .tabs{max-width:620px}
- body:not(.gm):not(.lg) .tabs button{font-size:14px;padding:12px 0}
- body:not(.gm):not(.lg) .msg{max-width:68%}
- body:not(.gm):not(.lg) .stats{grid-template-columns:repeat(4,1fr)}
- body:not(.gm):not(.lg) .pic,body:not(.gm):not(.lg) .chimg{max-height:340px}
- body:not(.gm):not(.lg) .toast{max-width:560px}
- body:not(.gm):not(.lg) .dl{max-width:560px}
- body:not(.gm):not(.lg) .drawer{width:min(360px,40vw)}
- body:not(.gm):not(.lg) .podium{gap:18px}
- body:not(.gm):not(.lg) .bw{max-width:340px}
- body:not(.gm):not(.lg) main>div:has(>.bw){grid-column:1;grid-row:span 4;margin:46px 0 10px!important}
-}
-@media (min-width:1500px){
- body:not(.gm):not(.lg) main{max-width:min(1500px,calc(100vw - 120px));grid-template-columns:repeat(3,minmax(0,1fr));column-gap:26px}
- body:not(.gm):not(.lg){font-size:16px}
- body:not(.gm):not(.lg) .tabs{max-width:700px}
-}
-/* notebooks de tela baixa (1280×720, 1366×768): compacta a altura */
-@media (min-width:1024px) and (max-height:800px){
- body:not(.gm):not(.lg) .card{padding:16px;margin-bottom:16px;border-radius:22px}
- body:not(.gm):not(.lg) h1{font-size:24px;margin:2px 0 14px}
- body:not(.gm):not(.lg) .top{padding:8px 0}
- body:not(.gm):not(.lg) .tabs{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
- body:not(.gm):not(.lg) main{padding-bottom:96px}
-}
 @media (prefers-reduced-motion:reduce){
  .gm *,.gm-scene *,.crb,.pcr,.gfx-i,.glv-b,.glv-p i{animation:none!important;transition:none!important}
  .gfx-i{transform:none}
@@ -598,45 +564,92 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 
 </style>
 <style>
-/* Adaptação para notebooks */
 /* ===================================================================
-   NOTEBOOKS (a partir de 1024 px): o site inteiro usa a largura e a altura da tela
-   Só vale para telas logadas (body sem .lg).
+   NOTEBOOKS (a partir de 1024 px)
+   - Tela de trocar de pessoa: marca à esquerda, lista num painel à direita.
+   - Telas logadas: menu lateral fixo + conteúdo em colunas alinhadas.
    Celular e tablet continuam exatamente como antes.
    =================================================================== */
 @media (min-width:1024px){
- body:not(.lg) main{max-width:min(1280px,calc(100vw - 72px));padding:0 0 118px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:start;align-content:start}
- body:not(.lg) main>*{grid-column:1/-1;min-width:0}
- body:not(.lg) main>.card{grid-column:auto}
- body:not(.lg) main>.card.wide,body:not(.lg) main>.card:only-of-type{grid-column:1/-1}
- body:not(.lg) .top{padding:14px 0}
+ :root{--sbw:236px;--gut:clamp(24px,3vw,48px);--pgmax:1360px}
+
+ /* ---------- trocar de pessoa / senha ---------- */
+ body.lg main:has(>.lgw){max-width:1080px;min-height:100vh;display:grid;align-content:center;padding:32px var(--gut)}
+ .lgw{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,470px);gap:clamp(40px,7vw,104px);align-items:center;width:100%}
+ .lgb,.lgb.sm{margin:0;text-align:left}
+ .lgb img,.lgb.sm img{height:clamp(140px,26vh,230px);width:auto;max-width:100%}
+ .lgt{display:block;margin:26px 0 10px;font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+ .lgd{display:block;margin:0;max-width:30ch;font-size:16px;color:var(--mut)}
+ .lgf{background:var(--card);border-radius:28px;padding:32px;box-shadow:var(--sh)}
+ .lgh{text-align:left;margin:0 0 18px;font-size:26px}
+ .lgf .who{max-height:calc(100vh - 270px);overflow-y:auto;padding:2px;margin:-2px}
+ .lgf .who button{background:var(--card2);padding:12px 16px}
+ .lgav{display:block;margin-bottom:14px}
+ .lgp .lgf h1{margin:0 0 4px;font-size:26px}
+
+ /* ---------- menu lateral ---------- */
+ body:not(.lg):not(.gm-play) .tabs{left:0;right:auto;top:0;bottom:0;width:var(--sbw);max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;border:0;border-right:1px solid var(--bd);border-radius:0;box-shadow:none;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;overflow-y:auto}
+ .tabs-b{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:2px 6px 18px;border-bottom:1px solid var(--bd)}
+ .tabs-b img{height:44px;width:auto;flex:none}
+ .tabs-b b{font-size:15px;line-height:1.2}
+ body:not(.lg):not(.gm-play) .tabs button{flex:none;justify-content:flex-start;padding:12px 16px;border-radius:14px;font-size:15px;text-align:left}
+ body:not(.lg):not(.gm-play) .tabs button:not(.on):hover{background:var(--card2);color:var(--tx)}
+ body:not(.lg):not(.gm-play) .tabs .dot{top:50%;right:16px;margin-top:-5px}
+
+ /* ---------- área de conteúdo ---------- */
+ body:not(.lg):not(.gm-play) main{max-width:none;margin:0 0 0 var(--sbw);padding:0 var(--gut) 48px}
+ body:not(.lg) .top{max-width:var(--pgmax);margin:0 auto;padding:16px 0}
  body:not(.lg) h1{font-size:28px;margin:6px 0 20px}
- body:not(.lg) .card{padding:22px;margin-bottom:22px}
- body:not(.lg) .tabs,body:not(.lg) .sendw{max-width:620px}
- body:not(.lg) .tabs button{font-size:14px;padding:12px 0}
- body:not(.lg) .msg{max-width:68%}
- body:not(.lg) .stats{grid-template-columns:repeat(4,1fr)}
- body:not(.lg) .pic,body:not(.lg) .chimg{max-height:340px}
- body:not(.lg) .toast{max-width:560px}
- body:not(.lg) .dl{max-width:560px}
- body:not(.lg) .drawer{width:min(360px,40vw)}
- body:not(.lg) .bw{max-width:340px}
- body:not(.lg) main>div:has(>.bw){grid-column:1;grid-row:span 4;margin:46px 0 10px!important}
+ .pg{max-width:var(--pgmax);margin:0 auto}
+ .pg:not(.pg-games):not(.pg-chat):not(.pg-home){column-width:390px;column-gap:24px;column-fill:balance}
+ .pg:not(.pg-games):not(.pg-chat):not(.pg-home)>*{break-inside:avoid}
+ .pg:not(.pg-games):not(.pg-chat):not(.pg-home)>h1,.pg:not(.pg-games):not(.pg-chat):not(.pg-home)>.row:first-child{column-span:all}
+ body:not(.lg) .card{padding:22px;margin-bottom:24px}
+ .pg>div:has(>.bw){margin:0 0 24px!important;padding-top:48px}
+ .bw{max-width:340px}
+ .cal{max-width:440px;margin-left:auto;margin-right:auto}
+ .pic,.chimg{max-height:340px}
+ .toast,.dl{max-width:560px}
+ .drawer{width:min(360px,40vw)}
+ .podium{gap:18px}
+
+ /* ---------- chat: uma coluna central ---------- */
+ .hm{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:0 24px;align-items:start}
+ .hm-a{position:sticky;top:84px}
+ .hm-b{column-width:380px;column-gap:24px;column-fill:balance}
+ .hm-b>*{break-inside:avoid}
+ .pg-home>.row:first-child img{display:none}
+ .pg:not(.pg-games):not(.pg-chat):not(.pg-home):has(>section:only-of-type){columns:auto;column-width:auto}
+ .pg:has(>section:only-of-type)>section{max-width:760px}
+
+ /* ---------- Games: menu e botões na paleta escura do jogo ---------- */
+ body.gm:not(.gm-play) .tabs{background:#0b0a1f;border-right-color:#ffffff1a}
+ body.gm .tabs-b{border-bottom-color:#ffffff1a}
+ body.gm .tabs-b b{color:#f4eefc}
+ body.gm .tabs button{color:#b9afe0}
+ body.gm .tabs button.on{color:#fff}
+ body.gm:not(.gm-play) .tabs button:not(.on):hover{background:#ffffff14;color:#f4eefc}
+ body.gm .top .ib{background:#1d2160;color:#f4eefc}
+ .pg-chat{max-width:860px}
+ .pg-chat .chat{padding-bottom:120px}
+ .msg{max-width:68%}
+ body:not(.lg) .sendw{left:calc(var(--sbw) + var(--gut));right:var(--gut);bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:860px;margin:0 auto}
 }
 @media (min-width:1500px){
- body:not(.lg) main{max-width:min(1500px,calc(100vw - 120px));grid-template-columns:repeat(3,minmax(0,1fr));column-gap:26px}
+ :root{--pgmax:1480px}
  body:not(.lg){font-size:16px}
- body:not(.lg) .tabs,body:not(.lg) .sendw{max-width:700px}
+ .pg:not(.pg-games):not(.pg-chat):not(.pg-home){column-width:410px;column-gap:28px}
 }
 /* notebooks de tela baixa (1280×720, 1366×768): compacta a altura */
 @media (min-width:1024px) and (max-height:800px){
- body:not(.lg) .card{padding:16px;margin-bottom:16px;border-radius:22px}
+ body:not(.lg) .card{padding:16px 18px;margin-bottom:16px;border-radius:22px}
  body:not(.lg) h1{font-size:24px;margin:2px 0 14px}
  body:not(.lg) .top{padding:8px 0}
- body:not(.lg) .tabs{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
- body:not(.lg) main{padding-bottom:96px}
+ .lgf{padding:24px}
+ .lgf .who{max-height:calc(100vh - 230px)}
+ .lgf .who button{padding:9px 14px}
+ .pg>div:has(>.bw){margin-bottom:16px!important}
 }
-
 </style>
 </head>
 <body class="lg">
@@ -760,7 +773,7 @@ function cardPend(){
 }
 function home(){
  const nl=naoLidos().map(a=>`<section class="card row sp"><span><b>Novo aviso:</b> ${esc(a.titulo)}</span><button class="pill chip on" data-act="go" data-t="avisos">Ver</button></section>`).join('');
- return `<div class="row sp" style="margin:8px 0 6px"><h1 style="margin:0">Olá, ${esc(dn(P(me)))}</h1><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:56px;width:auto"></div>${cardBday()}${cardBadge()}${nl}${cardEscalas()}${cardAuto()}${cardDisp()}${cardAniv()}${cardPend()}${rkCard(false)}`;
+ return `<div class="row sp" style="margin:8px 0 6px"><h1 style="margin:0">Olá, ${esc(dn(P(me)))}</h1><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:56px;width:auto"></div>${cardBday()}<div class="hm"><div class="hm-a">${cardBadge()}</div><div class="hm-b">${nl}${cardEscalas()}${cardAuto()}${cardDisp()}${cardAniv()}${cardPend()}${rkCard(false)}</div></div>`;
 }
 const escalasV=()=>`<h1>Próximas escalas</h1>${cardEscalas()}${shareCard()}`;
 function cal(){
@@ -898,8 +911,8 @@ function perfil(){
  <button class="btn2" style="width:100%" data-act="sair">Trocar de pessoa</button><p class="mut" style="text-align:center;margin-top:14px">Versão ${APP_V}</p>`;
 }
 function login(){
- if(pend){const p=P(pend);return `<div style="text-align:center;margin:30px 0 10px"><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:110px"></div><h1>${esc(dn(p))}</h1><p class="mut">${esc(p.sub||'')}</p><label for="pw">Senha</label><input type="password" id="pw" autocomplete="off"><div class="err" id="err">${esc(err)}</div><button class="btn" data-act="entrar">Entrar</button><button class="btn2" style="width:100%;margin-top:10px" data-act="voltar">Voltar</button>`}
- return `<div style="text-align:center;margin:34px 0 22px"><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:170px;max-width:60%;object-fit:contain"></div><h1 style="text-align:center;margin-top:0">Quem é você?</h1><div class="who">${PEOPLE.map(p=>`<button data-act="pick" data-id="${p.id}">${av(p)}<span><b>${esc(dn(p))}</b>${p.sub?`<br><span class="mut">${esc(p.sub)}</span>`:''}</span></button>`).join('')}</div>${dip&&!isStandalone()?'<button class="btn2" style="width:100%;margin-top:14px" data-act="instalar">Instalar aplicativo</button>':''}`;
+ if(pend){const p=P(pend);return `<div class="lgw lgp"><div class="lgb sm"><img class="logo" src="${LOGO}" alt="Escala Church Mídia"><p class="lgt">Escalas da Mídia</p><p class="lgd">Escalas, avisos, pedidos e chat da equipe de mídia da igreja.</p></div><div class="lgf"><div class="lgav">${av(p,64)}</div><h1>${esc(dn(p))}</h1><p class="mut">${esc(p.sub||'')}</p><label for="pw">Senha</label><input type="password" id="pw" autocomplete="off"><div class="err" id="err">${esc(err)}</div><button class="btn" data-act="entrar">Entrar</button><button class="btn2" style="width:100%;margin-top:10px" data-act="voltar">Voltar</button></div></div>`}
+ return `<div class="lgw"><div class="lgb"><img class="logo" src="${LOGO}" alt="Escala Church Mídia"><p class="lgt">Escalas da Mídia</p><p class="lgd">Escalas, avisos, pedidos e chat da equipe de mídia da igreja.</p></div><div class="lgf"><h1 class="lgh">Quem é você?</h1><div class="who">${PEOPLE.map(p=>`<button data-act="pick" data-id="${p.id}">${av(p)}<span><b>${esc(dn(p))}</b>${p.sub?`<br><span class="mut">${esc(p.sub)}</span>`:''}</span></button>`).join('')}</div>${dip&&!isStandalone()?'<button class="btn2" style="width:100%;margin-top:14px" data-act="instalar">Instalar aplicativo</button>':''}</div></div>`;
 }
 function gerenciar(){
  if(!lider())return '';
@@ -1325,9 +1338,9 @@ function render(){
  if(tab==='avisos'||tab==='notificacoes'){novos=new Set(naoLidos().map(a=>a.id));let ch=0;S.avisos.forEach(a=>{a.lido=a.lido||[];if(!a.lido.includes(me)){a.lido.push(me);ch=1;xpAdd(CFG().aviso)}});if(tab==='notificacoes'&&dsMarcar())ch=1;if(ch)save()}
  xpApply();xpLogin();document.body.classList.toggle('gm',tab==='games');document.body.classList.toggle('gm-play',tab==='games'&&gm.v!=='home');const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
  const top=`<header class="top">${who(p,38)}<div class="row" style="gap:6px">${themeBtn()}${iconBtn('notificacoes','Notificações',ICO.bell,notifCount())}${iconBtn('pendencias','Pendências',ICO.alvo,pendCount())}<button class="btn2 ib" data-act="menu" aria-label="Abrir menu" aria-expanded="${menu}">${ICO.menu}</button></div></header>`;
- const nav=`<nav class="tabs" aria-label="Seções">${BAR.map(([k,l])=>`<button data-act="go" data-t="${k}" class="${tab===k?'on':''}">${l}${k==='avisos'&&tab!=='avisos'?dot:''}</button>`).join('')}</nav>`;
+ const nav=`<nav class="tabs" aria-label="Seções"><div class="tabs-b"><img class="logo" src="${LOGO}" alt=""><b>Escalas da Mídia</b></div>${BAR.map(([k,l])=>`<button data-act="go" data-t="${k}" class="${tab===k?'on':''}">${l}${k==='avisos'&&tab!=='avisos'?dot:''}</button>`).join('')}</nav>`;
  const dr=menu?drawerHTML(p):'';
- app.innerHTML=top+s.v()+nav+dr;
+ app.innerHTML=top+`<div class="pg pg-${tab}">${s.v()}</div>`+nav+dr;
  if(menu){const b=document.querySelector('.drawer .mi');if(b)b.focus()}
 }
 function setErr(t,id){err=t;const e=$(id||'err');if(e)e.textContent=t}
