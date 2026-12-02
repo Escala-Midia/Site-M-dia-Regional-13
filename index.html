@@ -592,6 +592,7 @@ function gerenciar(){
  <section class="card"><h2>Pessoas</h2>${pes}</section>
  <section class="card"><h2>Cadastrar pessoa</h2><label for="np-n">Nome</label><input id="np-n"><label for="np-s">Subtítulo (opcional)</label><input id="np-s" placeholder="Ex.: Fotógrafa"><label for="np-b">Aniversário (opcional, dia/mês)</label><input id="np-b" placeholder="05/05" inputmode="numeric"><label for="np-p">Senha (opcional)</label><input id="np-p" type="password" autocomplete="new-password"><label class="row" style="color:var(--tx)"><input type="checkbox" id="np-l" style="width:auto">Dar acesso de líder</label><div class="err" id="err">${esc(err)}</div><button class="btn" data-act="addp">Cadastrar</button></section>
  <section class="card"><h2>Funções das escalas</h2><div class="row wr" style="margin-bottom:10px">${fns||'<span class="mut">Nenhuma função.</span>'}</div><label for="nf">Nova função</label><div class="row"><input id="nf"><button class="btn" style="width:auto" data-act="addf">Adicionar</button></div><div class="err" id="err3"></div></section>
+ <section class="card"><h2>Games e XP</h2><p class="mut" style="margin:0 0 8px">Tempos do Jogo das Palavras e recompensas de XP.</p>${CFG_CAMPOS.map(([k,l,mn,mx,st])=>`<label for="cf-${k}">${l}</label><input id="cf-${k}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${CFG()[k]}">`).join('')}<button class="btn" style="width:100%;margin-top:12px" data-act="cfgsave">Salvar configuração</button></section>
  <section class="card"><h2>Apagar dados</h2>${lim}</section>
  <section class="card"><h2>Todas as escalas</h2>${sorted().reverse().map(escalaHTML).join('')||'<p class="mut">Nenhuma escala.</p>'}</section>`;
 }
@@ -1003,8 +1004,8 @@ function render(){
  document.body.classList.toggle('lg',!me);
  if(!me){app.innerHTML=login();return}
  const s=SECTIONS.find(x=>x.k===tab&&vis(x))||SECTIONS[0];tab=s.k;
- if(tab==='avisos'||tab==='notificacoes'){novos=new Set(naoLidos().map(a=>a.id));let ch=0;S.avisos.forEach(a=>{a.lido=a.lido||[];if(!a.lido.includes(me)){a.lido.push(me);ch=1}});if(tab==='notificacoes'&&dsMarcar())ch=1;if(ch)save()}
- xpLogin();const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
+ if(tab==='avisos'||tab==='notificacoes'){novos=new Set(naoLidos().map(a=>a.id));let ch=0;S.avisos.forEach(a=>{a.lido=a.lido||[];if(!a.lido.includes(me)){a.lido.push(me);ch=1;xpAdd(CFG().aviso)}});if(tab==='notificacoes'&&dsMarcar())ch=1;if(ch)save()}
+ xpApply();xpLogin();const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
  const top=`<header class="top">${who(p,38)}<div class="row" style="gap:6px">${themeBtn()}${iconBtn('notificacoes','Notificações',ICO.bell,notifCount())}${iconBtn('pendencias','Pendências',ICO.alvo,pendCount())}<button class="btn2 ib" data-act="menu" aria-label="Abrir menu" aria-expanded="${menu}">${ICO.menu}</button></div></header>`;
  const nav=`<nav class="tabs" aria-label="Seções">${BAR.map(([k,l])=>`<button data-act="go" data-t="${k}" class="${tab===k?'on':''}">${l}${k==='avisos'&&tab!=='avisos'?dot:''}</button>`).join('')}</nav>`;
  const dr=menu?drawerHTML(p):'';
@@ -1170,7 +1171,7 @@ const act={
  pprazo:d=>dlg('Solicitar novo prazo',[{id:'d',label:'Novo prazo',type:'date'},{id:'j',label:'Justificativa',type:'textarea'}],v=>{if(d.w!==me)return;const a=pa(d);a.status='prazo';a.novoPrazo=v.d;a.just=v.j;save();render()}),
  precusa:d=>dlg('Recusar pedido',[{id:'j',label:'Justificativa',type:'textarea'}],v=>{if(d.w!==me)return;const a=pa(d);a.status='recusado';a.just=v.j;save();render()}),
  aceitar:d=>{if(!lider())return;const a=pa(d);a.prazo=a.novoPrazo;a.status='pend';a.just='';save();render()},
- sugerir:()=>{const t=$('s-t').value.trim();if(!t)return setErr('Escreva sua sugestão.');dlg('Confirmar envio?',[],()=>{S.sugestoes.push({id:uid(),who:me,texto:t,t:Date.now()});save();err='';render();toast('Sugestão enviada.')},'Ela ficará visível só para você e para o líder.')},
+ sugerir:()=>{const t=$('s-t').value.trim();if(!t)return setErr('Escreva sua sugestão.');dlg('Confirmar envio?',[],()=>{S.sugestoes.push({id:uid(),who:me,texto:t,t:Date.now()});xpAdd(CFG().sug);save();err='';render();toast('Sugestão enviada.')},'Ela ficará visível só para você e para o líder.')},
  eqpick:d=>{if(!lider())return;teamSel=d.id;render()},
  send:()=>{const x=$('msg').value.trim();if(!x)return;S.chat.push({who:me,text:x,t:Date.now()});emo=false;save();render();scrollDown();$('msg').focus()},
   foto:()=>{const f=$('chat-img');if(f)f.click()},
@@ -1315,7 +1316,7 @@ function rkCard(full){
  const pod=`<div class="pod">${slot(L[1],2)}${slot(L[0],1)}${slot(L[2],3)}</div>`;
  const rest=L.slice(3,full?L.length:5).map((x,i)=>`<div class="rkr"><b class="rkn">${i+4}º</b>${av(x.p,36)}<span class="rkname">${esc(dn(x.p))}</span><span class="pill">${x.pts} pts</span></div>`).join('');
  const acao=lider()?`<button class="btn2" style="width:100%" data-act="rkzero">${lu('rotate',16)}&nbsp;Zerar ranking</button>`:`<button class="btn" data-act="rkshare">${lu('share',16)}&nbsp;Compartilhar</button>`;
- return `<section class="card rk"><div class="row sp wr"><h2 style="margin:0">Ranking</h2><span class="mut">${z.d?'zerado em '+br(z.d):'ranking geral'}</span></div>${any?'':'<p class="mut" style="margin:8px 0 0">Ninguém pontuou ainda.</p>'}${pod}<div class="rkl">${rest}</div>${!full&&L.length>5?'<button class="pill" style="margin:10px 0 0" data-act="go" data-t="ranking">Ver ranking completo</button>':''}<p class="mut" style="margin:12px 0">Escala cumprida ${PT.escala} pts · pedido finalizado ${PT.pedido} pts · desafio concluído ${PT.desafio} pts</p>${acao}</section>`;
+ return `<section class="card rk"><div class="row sp wr"><h2 style="margin:0">Ranking</h2><span class="mut">${z.d?'zerado em '+br(z.d):'ranking geral'}</span></div>${any?'':'<p class="mut" style="margin:8px 0 0">Ninguém pontuou ainda.</p>'}${pod}<div class="rkl">${rest}</div>${!full&&L.length>5?'<button class="pill" style="margin:10px 0 0" data-act="go" data-t="ranking">Ver ranking completo</button>':''}<h3 style="margin:14px 0 6px">Como ganhar XP</h3>${xpFormasHTML()}<div style="height:12px"></div>${acao}</section>`;
 }
 const rankingV=()=>`<h1>Ranking</h1>${rkCard(true)}`;
 async function rkPNG(){
@@ -1492,7 +1493,7 @@ Object.assign(act,{
 </script>
 <script>
 /* ===== Games: Jogo das Palavras (v1) ===== */
-const T_VER=1000,T_ESC=10000,XP_ACERTO=2;
+let T_VER=1000,T_ESC=10000,XP_ACERTO=2;
 const LIVROS=[['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['Deuteronômio',34],['Josué',24],['Juízes',21],['Rute',4],['1 Samuel',31],['2 Samuel',24],['1 Reis',22],['2 Reis',25],['1 Crônicas',29],['2 Crônicas',36],['Esdras',10],['Neemias',13],['Ester',10],['Jó',42],['Salmos',150],['Provérbios',31],['Eclesiastes',12],['Cantares',8],['Isaías',66],['Jeremias',52],['Lamentações',5],['Ezequiel',48],['Daniel',12],['Oseias',14],['Joel',3],['Amós',9],['Obadias',1],['Jonas',4],['Miqueias',7],['Naum',3],['Habacuque',3],['Sofonias',3],['Ageu',2],['Zacarias',14],['Malaquias',4],['Mateus',28],['Marcos',16],['Lucas',24],['João',21],['Atos',28],['Romanos',16],['1 Coríntios',16],['2 Coríntios',13],['Gálatas',6],['Efésios',6],['Filipenses',4],['Colossenses',4],['1 Tessalonicenses',5],['2 Tessalonicenses',3],['1 Timóteo',6],['2 Timóteo',4],['Tito',3],['Filemom',1],['Hebreus',13],['Tiago',5],['1 Pedro',5],['2 Pedro',3],['1 João',5],['2 João',1],['3 João',1],['Judas',1],['Apocalipse',22]];
 const ALTS={'Cantares':['canticodoscanticos','canticos']};
 const gnorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -1570,12 +1571,20 @@ Object.assign(act,{
 </script>
 <script>
 /* ===== Aba XP ===== */
-const XP_LOGIN=5;
+let XP_LOGIN=5;
+const CFG_D={tVer:1,tEsc:10,xpAcerto:2,login:5,b7:20,b15:50,b30:120,escala:30,desafio:25,aviso:2,sug:5,aniv:50};
+const CFG=()=>Object.assign({},CFG_D,gmG().cfg);
+function xpApply(){const c=CFG();T_VER=c.tVer*1000;T_ESC=c.tEsc*1000;XP_ACERTO=c.xpAcerto;XP_LOGIN=c.login;PT.escala=c.escala;PT.desafio=c.desafio}
+function xpAdd(n){if(n>0){gmG().xp[me]=gmXP(me)+n}}
+function xpFormas(){const c=CFG();return [['Login diário',c.login+' XP'],['7 dias consecutivos de login',c.b7+' XP bônus'],['15 dias consecutivos de login',c.b15+' XP bônus'],['30 dias consecutivos de login',c.b30+' XP bônus'],['Completar escala completa',c.escala+' XP'],['Completar desafio',c.desafio+' XP'],['Visualizar aviso',c.aviso+' XP'],['Enviar sugestão de melhoria',c.sug+' XP'],['Fazer aniversário',c.aniv+' XP'],['Jogo das Palavras (por palavra certa)',c.xpAcerto+' XP'],['Pedido finalizado',PT.pedido+' XP']]}
+const xpFormasHTML=()=>xpFormas().map(([a,b])=>`<div class="rkr"><span class="rkname">${a}</span><span class="pill">${b}</span></div>`).join('');
 function xpLogin(){
  if(!me)return;const g=gmG();g.login=g.login||{};
  const l=g.login[me]||{d:'',seq:0},h=hoje();if(l.d===h)return;
  const ontem=ld(new Date(Date.now()-864e5)),seq=l.d===ontem?l.seq+1:1;
- g.login[me]={d:h,seq,max:Math.max(l.max||0,seq)};g.xp[me]=gmXP(me)+XP_LOGIN;save();
+ const c=CFG();g.login[me]={d:h,seq,max:Math.max(l.max||0,seq)};xpAdd(c.login+(seq===7?c.b7:seq===15?c.b15:seq===30?c.b30:0));
+ g.aniv=g.aniv||{};const y=h.slice(0,4);if(isB(P(me))&&g.aniv[me]!==y){g.aniv[me]=y;xpAdd(c.aniv)}
+ save();
 }
 function xpV(){
  const p=P(me),xp=gmXP(me),lv=Math.floor(xp/100)+1,pr=xp%100,l=((gmG().login||{})[me])||{d:'',seq:0},on=l.d===hoje();
@@ -1588,10 +1597,16 @@ function xpV(){
  <div class="row" style="gap:14px;align-items:center"><span style="position:relative;display:inline-flex">${av(p,64)}<span style="position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--bg);color:${on?'#ff7a1a':'var(--mut)'};${on?'filter:drop-shadow(0 0 6px #ff7a1a99)':'opacity:.55'}" role="img" aria-label="${on?'Sequência ativa':'Sequência desativada'}">${lu('flame',20)}</span></span>
  <div><b>${esc(dn(p))}</b><p class="mut" style="margin:4px 0 0">${on?'Login de hoje feito · '+l.seq+' dia'+(l.seq>1?'s':'')+' seguido'+(l.seq>1?'s':''):'Sem login hoje. O foguinho está apagado.'}</p>${l.max?`<p class="mut" style="margin:2px 0 0">Maior sequência: ${l.max}</p>`:''}</div></div></section>
  <section class="card"><h2 style="margin:0 0 10px">Como ganhar XP</h2>
- <div class="rkr"><span class="rkname">Login diário</span><span class="pill">+${XP_LOGIN} XP</span></div>
- <div class="rkr"><span class="rkname">Jogo das Palavras (por palavra certa)</span><span class="pill">+${XP_ACERTO} XP</span></div>
+ ${xpFormasHTML()}
  <p class="mut" style="margin:10px 0 0">Seu XP entra direto no ranking geral do Início.</p></section>`;
 }
+</script>
+<script>
+const CFG_CAMPOS=[['tVer','Tempo para ver o livro (segundos)',0.5,10,0.5],['tEsc','Tempo para escrever (segundos)',3,120,1],['xpAcerto','XP por palavra certa no jogo',0,1000,1],['login','Login diário (XP)',0,1000,1],['b7','Bônus 7 dias seguidos (XP)',0,10000,1],['b15','Bônus 15 dias seguidos (XP)',0,10000,1],['b30','Bônus 30 dias seguidos (XP)',0,10000,1],['escala','Completar escala (XP)',0,10000,1],['desafio','Completar desafio (XP)',0,10000,1],['aviso','Visualizar aviso (XP)',0,1000,1],['sug','Enviar sugestão (XP)',0,1000,1],['aniv','Fazer aniversário (XP)',0,10000,1]];
+Object.assign(act,{cfgsave:()=>{
+ if(!lider())return;const c={};
+ for(const [k,,mn,mx] of CFG_CAMPOS){const v=parseFloat(String($('cf-'+k).value).replace(',','.'));if(!isFinite(v)||v<mn||v>mx)return toast('Valor inválido em: '+$('cf-'+k).previousSibling.textContent);c[k]=v}
+ gmG().cfg=c;xpApply();save();toast('Configuração salva.')}});
 </script>
 <script>
 /* Menu lateral: lista de seções (carregar depois de todas as telas) */
