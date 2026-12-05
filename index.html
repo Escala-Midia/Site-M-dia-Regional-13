@@ -656,7 +656,11 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-top{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%;position:relative;padding:0 52px;min-height:42px}
 .gm-mode{font:9px/1 'Press Start 2P','Courier New',monospace;color:#2a1a05;background:var(--gd);padding:7px 9px;box-shadow:0 -2px 0 0 #2a1a05,0 2px 0 0 #2a1a05,-2px 0 0 0 #2a1a05,2px 0 0 0 #2a1a05;white-space:nowrap}
 .gm-mode[hidden]{display:none}
-.gm-mute{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;min-height:40px;min-width:44px;padding:6px 8px;display:inline-flex;align-items:center;justify-content:center}
+.gm-mute,.gm-bkt{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;min-height:40px;min-width:44px;padding:6px 8px;display:inline-flex;align-items:center;justify-content:center}
+.gm-bkt{right:auto;left:0}
+.gm-bkc{font:9px/1 'Press Start 2P','Courier New',monospace;color:var(--gt);background:var(--g2);padding:7px 9px;box-shadow:0 -2px 0 0 #2a1a05,0 2px 0 0 #2a1a05,-2px 0 0 0 #2a1a05,2px 0 0 0 #2a1a05;white-space:nowrap}
+.gm-bkc[hidden]{display:none}
+.gm-bkc.on{background:var(--gd);color:#2a1a05}
 .gm-sq{font:clamp(8px,1.4vh,10px)/1.4 'Press Start 2P','Courier New',monospace;color:var(--gm);min-height:1.6em}
 .gm-sq.on{color:var(--gok)}
 .gm-word{overflow-wrap:break-word;word-break:normal;min-height:1.05em}
@@ -703,15 +707,23 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .bpi{width:34px;height:34px;display:block}
 .bfn{font-size:15px;min-height:40px}
 
-/* ===== Livros que caem ao acertar (fundo do jogo) ===== */
+/* ===== Livros que caem ao acertar: 66 livros da Bíblia (fundo do jogo) ===== */
 .gm-books{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .gm-books::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 44%,var(--bkv),transparent 80%)}
-.gbk{position:absolute;display:block;box-sizing:border-box;background:linear-gradient(90deg,rgba(0,0,0,.3) 0 8%,transparent 8%),linear-gradient(0deg,rgba(0,0,0,.28) 0 16%,transparent 16%),linear-gradient(180deg,rgba(255,255,255,.24) 0 14%,transparent 14%),var(--bkc,#c0392b);box-shadow:inset 0 0 0 3px #120d2b;opacity:.92}
-.gbk::before{content:"";position:absolute;left:24%;top:30%;width:38%;height:32%;background:#f0c24b;box-shadow:inset 0 -3px 0 #b8801a}
-.gbk::after{content:"";position:absolute;right:3px;top:3px;bottom:3px;width:11%;background:repeating-linear-gradient(0deg,#f6edd2 0 2px,#cdbd8f 2px 3px)}
-.gbk.drop{animation:gbkd .8s both}
-@keyframes gbkd{0%{transform:translateY(var(--fy));animation-timing-function:cubic-bezier(.5,0,1,.6)}70%{transform:translateY(0);animation-timing-function:ease-out}82%{transform:translateY(-9px);animation-timing-function:ease-in}100%{transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){.gbk.drop{animation:none}}
+.gm-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gbk{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;overflow:hidden;padding:0 13% 0 10%;transform-origin:50% 100%;transform:rotate(var(--r,0deg));opacity:.94;border-radius:3px 2px 2px 3px;background:linear-gradient(90deg,rgba(0,0,0,.4) 0 6%,#f0c24b 6% 7.4%,transparent 7.4% 9.6%,#f0c24b 9.6% 10.6%,transparent 10.6%),linear-gradient(180deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 22%,rgba(0,0,0,0) 68%,rgba(0,0,0,.34) 100%),var(--bkc,#c0392b);box-shadow:inset 0 0 0 2px #120d2b,0 2px 3px rgba(0,0,0,.35)}
+.gbk::after{content:"";position:absolute;right:2px;top:2px;bottom:2px;width:10%;background:repeating-linear-gradient(0deg,#f6edd2 0 2px,#cdbd8f 2px 3px);box-shadow:inset 2px 0 0 rgba(0,0,0,.25)}
+.gbk b{position:relative;z-index:1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:clip;font-family:Georgia,'Times New Roman',serif;font-weight:700;line-height:1.15;letter-spacing:.02em;color:#ffeeb0;padding:.12em .5em;background:linear-gradient(#1b1236d9,#120d2bd9);box-shadow:inset 0 0 0 1px #f0c24b;text-shadow:0 1px 0 #000}
+.gbk s{position:absolute;inset:0;pointer-events:none;text-decoration:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%);transform:translateX(-130%)}
+.gbk.drop{animation:gbkd 1s both}
+.gbk.drop s{animation:gsh .7s .62s ease-out both}
+.gm-books.full .gbk s{animation:gsh 1.2s calc(var(--d,0)*22ms) ease-in-out 2 both}
+@keyframes gbkd{0%{transform:translateY(var(--fy)) rotate(calc(var(--r)*-6 - 8deg));opacity:0;animation-timing-function:cubic-bezier(.45,0,.9,.55)}10%{opacity:.94}66%{transform:translateY(0) rotate(var(--r)) scale(1.04,.9);animation-timing-function:ease-out}78%{transform:translateY(-10%) rotate(var(--r)) scale(.99,1.03);animation-timing-function:ease-in}90%{transform:translateY(0) rotate(var(--r)) scale(1.02,.96)}100%{transform:translateY(0) rotate(var(--r)) scale(1,1)}}
+@keyframes gsh{to{transform:translateX(130%)}}
+.gdf{position:absolute;inset:0}
+.gdu{position:absolute;display:block;width:5px;height:5px;background:#e9d9b0;text-decoration:none;opacity:0;animation:gdu .7s ease-out both}
+@keyframes gdu{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+@media (prefers-reduced-motion:reduce){.gbk.drop,.gbk.drop s,.gm-books.full .gbk s{animation:none}.gdf{display:none}}
 
 /* ===== Games: tema claro (acompanha o modo claro do site) ===== */
 @media (prefers-color-scheme:light){
@@ -2102,7 +2114,7 @@ const LIVROS=[['Gênesis',50],['Êxodo',40],['Levítico',27],['Números',36],['D
 const ALTS={'Cantares':['canticodoscanticos','canticos']};
 const REFS={"Gênesis":[[1,1],[3,15],[12,1],[50,20]],"Êxodo":[[3,14],[14,14],[20,3],[20,12]],"Levítico":[[19,18],[11,44],[26,12]],"Números":[[6,24],[23,19],[6,26]],"Deuteronômio":[[6,5],[31,6],[8,3]],"Josué":[[1,9],[24,15],[1,8]],"Juízes":[[6,12],[7,20],[16,28]],"Rute":[[1,16],[2,12],[4,13]],"1 Samuel":[[16,7],[17,45],[15,22]],"2 Samuel":[[7,16],[22,31],[12,7]],"1 Reis":[[3,9],[18,21],[19,12]],"2 Reis":[[2,11],[6,16],[5,14]],"1 Crônicas":[[16,34],[29,11],[4,10]],"2 Crônicas":[[7,14],[20,15],[16,9]],"Esdras":[[7,10],[3,11]],"Neemias":[[8,10],[2,18]],"Ester":[[4,14],[4,16]],"Jó":[[19,25],[1,21],[23,10]],"Salmos":[[23,1],[119,105],[121,1],[46,1],[100,1]],"Provérbios":[[3,5],[22,6],[16,3]],"Eclesiastes":[[3,1],[12,13],[4,9]],"Cantares":[[2,4],[8,6],[2,1]],"Isaías":[[40,31],[53,5],[9,6]],"Jeremias":[[29,11],[33,3],[1,5]],"Lamentações":[[3,22],[3,23]],"Ezequiel":[[36,26],[37,5]],"Daniel":[[3,17],[6,22],[12,3]],"Oseias":[[6,6],[14,4]],"Joel":[[2,28],[2,13]],"Amós":[[5,24],[3,3]],"Obadias":[[1,15],[1,3]],"Jonas":[[2,9],[3,10],[4,2]],"Miqueias":[[6,8],[5,2],[7,18]],"Naum":[[1,7],[1,3]],"Habacuque":[[2,4],[2,14],[3,17]],"Sofonias":[[3,17],[3,5]],"Ageu":[[2,9],[1,5]],"Zacarias":[[4,6],[9,9],[14,9]],"Malaquias":[[3,10],[4,2],[3,6]],"Mateus":[[5,9],[6,33],[28,19],[11,28]],"Marcos":[[16,15],[10,45],[9,23]],"Lucas":[[1,37],[2,11],[19,10]],"João":[[3,16],[14,6],[1,1],[11,35]],"Atos":[[1,8],[2,38],[16,31]],"Romanos":[[8,28],[12,2],[3,23],[6,23]],"1 Coríntios":[[13,13],[10,13],[15,58]],"2 Coríntios":[[5,17],[12,9],[4,18]],"Gálatas":[[2,20],[5,22],[6,9]],"Efésios":[[2,8],[6,11],[4,32]],"Filipenses":[[4,13],[4,6],[1,6]],"Colossenses":[[3,23],[3,2],[1,15]],"1 Tessalonicenses":[[5,16],[5,17],[5,18]],"2 Tessalonicenses":[[3,3],[3,13]],"1 Timóteo":[[4,12],[6,10],[2,5]],"2 Timóteo":[[1,7],[3,16],[4,7]],"Tito":[[2,11],[3,5]],"Filemom":[[1,6],[1,25]],"Hebreus":[[11,1],[4,12],[13,8]],"Tiago":[[1,5],[2,17],[4,7]],"1 Pedro":[[5,7],[2,9],[3,15]],"2 Pedro":[[3,9],[1,3]],"1 João":[[4,8],[1,9],[4,19]],"2 João":[[1,6],[1,3]],"3 João":[[1,2],[1,4]],"Judas":[[1,24],[1,3]],"Apocalipse":[[21,4],[3,20],[22,13]]};
 const gnorm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
-let gm={v:'home',surv:false},gt=null,gj=null;
+let gm={v:'home',surv:false,bk:(()=>{try{return localStorage.getItem('gm_livros')!=='0'}catch(e){return true}})()},gt=null,gj=null;
 const PTS_SURV=5;
 const gTxt=()=>gj.l[0]+(gm.surv&&gj.ref?' '+gj.ref[0]+':'+gj.ref[1]:'');
 const gmPct=(c,e)=>c+e?Math.round(c/(c+e)*100):0;
@@ -2220,47 +2232,82 @@ const gDia=(d,k)=>ld(new Date(new Date(d+'T12:00').getTime()+k*864e5));
 function gSemana(){const t=hoje(),off=(new Date(t+'T12:00').getDay()+6)%7,ini=gDia(t,-off);return Array.from({length:7},(_,k)=>gDia(ini,k))}
 function gLogs(){const l=((gmG().login||{})[me])||{d:'',seq:0},st=new Set();if(l.d)for(let k=0;k<l.seq;k++)st.add(gDia(l.d,-k));return st}
 
-/* ---- Livros que caem no fundo a cada palavra certa (a pilha cobre a tela inteira e para quando enche) ---- */
-const BKCORES=['#c0392b','#2e86de','#27ae60','#8e44ad','#e67e22','#16a085','#d4a017','#c2185b','#3949ab','#00897b'];
+/* ---- Livros que caem no fundo: 66 livros da Bíblia (a pilha completa a tela) ---- */
+const BK_N=66;
 const GBK={cols:0,rows:0,seq:[],h:[]};
+const BKGR=[[0,'#b8402e'],[5,'#2e6fbf'],[17,'#2f9e6b'],[22,'#7b46b8'],[27,'#d9822b'],[39,'#c9a227'],[43,'#17928a'],[44,'#c2477a'],[57,'#4a58b8'],[65,'#8c1d2f']];
+const BKAB={'Deuteronômio':'Deut.','1 Tessalonicenses':'1 Tess.','2 Tessalonicenses':'2 Tess.'};
+const bkCor=ix=>{let c=BKGR[0][1];for(const [a,k] of BKGR)if(ix>=a)c=k;return c};
+const GBKON=()=>gm.bk!==false;
+/* escolhe a grade (colunas x linhas) que acomoda exatamente 66 livros com formato de livro deitado */
 function gbkGrid(){
- const W=innerWidth,H=innerHeight,w0=Math.max(84,Math.min(150,W*.22)),cols=Math.max(2,Math.floor(W/w0)),rows=Math.max(3,Math.round(H/((W/cols)*.36)));
- if(cols!==GBK.cols||rows!==GBK.rows){GBK.cols=cols;GBK.rows=rows;GBK.seq=[];GBK.h=Array(cols).fill(0)}
+ const W=innerWidth,H=innerHeight;let bs=null;
+ for(let c=2;c<=12;c++){const r=Math.ceil(BK_N/c),s=Math.abs(Math.log((W/c)/(H/r)/2.7))+(c*r-BK_N)*.04;if(!bs||s<bs.s)bs={c,r,s}}
+ if(bs.c!==GBK.cols||bs.r!==GBK.rows){GBK.cols=bs.c;GBK.rows=bs.r;GBK.seq=[];GBK.h=Array(bs.c).fill(0)}
 }
-/* o i-ésimo livro: sempre na coluna mais baixa (com um pouco de sorteio), então a tela enche por igual */
+/* o i-ésimo livro: sempre na coluna mais baixa (com um pouco de sorteio), então a pilha sobe por igual */
 function gbkNext(i){
  const G=GBK;
  while(G.seq.length<=i){
   const k=G.seq.length;if(k>=G.cols*G.rows)return null;
   const mn=Math.min(...G.h),ok=[];G.h.forEach((v,c)=>{if(v<G.rows&&v<=mn+1)ok.push(c)});
   const r=Math.abs(Math.sin((k+1)*12.9898+7)*43758.5453)%1,c=ok[Math.floor(r*ok.length)],row=G.h[c]++;
-  const cor=BKCORES[Math.floor((Math.abs(Math.sin((k+3)*78.233)*12345.678)%1)*BKCORES.length)];
-  G.seq.push([c,row,cor]);
+  G.seq.push([c,row]);
  }
  return G.seq[i];
 }
-function gbkEl(b,drop){
+function gbkEl(b,i,drop){
  const G=GBK,w=100/G.cols,h=100/G.rows,top=(G.rows-1-b[1])*h;
- return `<i class="gbk${drop?' drop':''}" style="left:${(b[0]*w).toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${h.toFixed(3)}%;--bkc:${b[2]}${drop?';--fy:-'+Math.round((top+h)*innerHeight/100+24)+'px':''}"></i>`;
+ const nm=(gj&&gj.bk&&gj.bk[i])||LIVROS[i%BK_N][0],ix=Math.max(0,LIVROS.findIndex(x=>x[0]===nm)),t=BKAB[nm]||nm;
+ const pw=innerWidth*w/100,ph=innerHeight*h/100,fs=Math.max(7,Math.min(ph*.4,pw*.62/(t.length*.58),17)).toFixed(1);
+ const r=(Math.sin((i+5)*91.7)*1.1).toFixed(2),jx=Math.sin((i+9)*37.3)*w*.02;
+ const lf=(b[0]*w+w*.015+jx*.5).toFixed(3),tp=(top+h*.01).toFixed(3);
+ return `<i class="gbk${drop?' drop':''}" style="left:${lf}%;top:${tp}%;width:${(w*.97).toFixed(3)}%;height:${(h*.98).toFixed(3)}%;--bkc:${bkCor(ix)};--r:${r}deg;--d:${i}${drop?';--fy:-'+Math.round((top+h)*innerHeight/100+24)+'px':''}"><b style="font-size:${fs}px">${esc(t)}</b><s></s></i>`;
 }
-function gbkAll(n){gbkGrid();let o='';for(let i=0;i<n;i++){const b=gbkNext(i);if(!b)break;o+=gbkEl(b)}return o}
+function gbkAll(n){gbkGrid();let o='';for(let i=0;i<Math.min(n,BK_N);i++){const b=gbkNext(i);if(!b)break;o+=gbkEl(b,i)}return o}
+/* poeira no impacto do livro */
+function gbkFx(b){
+ const f=$('gmfx');if(!f||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const G=GBK,w=100/G.cols,h=100/G.rows,x=b[0]*w+w/2,y=(G.rows-b[1])*h;let o='';
+ for(let k=0;k<7;k++){const d=(k/6-.5)*2;o+=`<u class="gdu" style="left:${(x+d*w*.35).toFixed(2)}%;top:${y.toFixed(2)}%;--dx:${Math.round(d*26+(Math.random()-.5)*10)}px;--dy:${-Math.round(8+Math.random()*16)}px"></u>`}
+ f.insertAdjacentHTML('beforeend',`<div class="gdf">${o}</div>`);
+ const e=f.lastElementChild;setTimeout(()=>{if(e)e.remove()},900);
+}
+function gmBc(){
+ const e=$('gmbc');if(!e)return;
+ const n=gj?Math.min(BK_N,gj.cer.length):0;
+ e.hidden=!GBKON();e.className='gm-bkc'+(n>=BK_N?' on':'');e.textContent=n>=BK_N?'BÍBLIA COMPLETA!':n+'/'+BK_N;
+}
 function gmBook(){
+ if(!GBKON()||!gj)return;
  const c=$('gmbk');if(!c)return;
- gbkGrid();const b=gbkNext(c.childElementCount);if(!b)return;
- c.insertAdjacentHTML('beforeend',gbkEl(b,true));
- const el=c.lastElementChild;el.addEventListener('animationend',()=>el.classList.remove('drop'),{once:true});
+ const i=gj.cer.length-1;if(i<0||i>=BK_N)return;
+ gbkGrid();const b=gbkNext(i);if(!b)return;
+ if(c.querySelectorAll('.gbk').length!==i)c.innerHTML=gbkAll(i);
+ c.insertAdjacentHTML('beforeend',gbkEl(b,i,true));
+ const el=c.lastElementChild;setTimeout(()=>{if(el)el.classList.remove('drop')},1500);
+ setTimeout(()=>gbkFx(b),640);gmBc();
+ if(i===BK_N-1)setTimeout(()=>c.classList.add('full'),1100);
 }
+const gBkLayer=n=>`<div class="gm-books${n>=BK_N?' full':''}" id="gmbk">${gbkAll(n)}</div><div class="gm-fx" id="gmfx"></div>`;
+/* liga/desliga a camada de livros sem reiniciar a partida */
+function gmBkApply(){
+ const sc=document.querySelector('.gm-scene');if(!sc)return;const c=$('gmbk');
+ if(GBKON()&&!c)sc.insertAdjacentHTML('beforeend',gBkLayer(gj?gj.cer.length:0));
+ else if(!GBKON()&&c){c.remove();const f=$('gmfx');if(f)f.remove()}
+}
+const gmBkIco=()=>`<svg class="lu" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>${GBKON()?'':'<path d="M3 3l18 18"/>'}</svg>`;
 addEventListener('resize',()=>{
  const c=$('gmbk');if(!c)return;
- const n=c.childElementCount,a=GBK.cols+'x'+GBK.rows;gbkGrid();
+ const n=c.querySelectorAll('.gbk').length,a=GBK.cols+'x'+GBK.rows;gbkGrid();
  if(GBK.cols+'x'+GBK.rows!==a)c.innerHTML=gbkAll(n);
 });
-const gScene=(bk)=>`<div class="gm-scene" aria-hidden="true"><div class="st"></div><div class="mn">${spr('moon',7)}</div><div class="ca"></div>${bk?`<div class="gm-books" id="gmbk">${gbkAll(gm.v==='fim'&&gj?gj.cer.length:0)}</div>`:''}</div>`;
+const gScene=(bk)=>`<div class="gm-scene" aria-hidden="true"><div class="st"></div><div class="mn">${spr('moon',7)}</div><div class="ca"></div>${bk&&GBKON()?gBkLayer((gm.v==='fim'||gm.v==='jogo')&&gj?gj.cer.length:0):''}</div>`;
 const gXpBar=x=>{const pr=x%100;return `<div class="gxp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}"><i style="width:${pr}%"></i><span>${pr}/100</span></div>`};
 const gPlayWrap=(hud,inner)=>`<div class="gm gmplay">${gScene(true)}<div class="gm-wrap gm-play-wrap">${hud}<div class="gm-stage">${inner}</div></div></div>`;
 function gamesV(){
  gmFonte();const p=P(me),r=gmRec(me),xp=gmXP(me),lv=Math.floor(xp/100)+1,sq=(((gmG().login||{})[me])||{seq:0}).seq;
- if(gm.v==='regras')return gPlayWrap(`<div class="gm-hud"><button class="gb alt sm" data-act="gmhome">‹ VOLTAR</button><span class="gm-ttl">JOGO DAS PALAVRAS</span><span></span></div>`,`<div class="gp gm-card gm-intro">${spr('book',6)}<h2 class="gh">PREPARE-SE</h2><ul class="gl-i"><li><span>O livro aparece na tela e você tem <b>${T_ESC/1000} s</b> para escrever o nome.</span></li><li><span>Não precisa tocar no campo nem em OK: ao escrever certo, a resposta é enviada <b>sozinha</b>.</span></li><li><span>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</span></li><li><span><b>Resposta rápida:</b> acertou em até <b>${T_RAP/1000} s</b>? Ganha <b>+${XP_RAP} XP</b> de bônus (no Sobrevivência, até <b>${T_RAP*2/1000} s</b>).</span></li><li><span><b>Sequência:</b> depois de <b>${SEQ_MIN} acertos seguidos</b>, cada acerto a partir do ${SEQ_MIN+1}º vale <b>+${XP_SEQ} XP</b> a mais. Errou, a sequência zera.</span></li><li><span>Não importa maiúscula, minúscula ou acento.</span></li><li><span><b>Sobrevivência:</b> aparece a referência completa (ex.: João 3:16) e você escreve <b>livro, capítulo e versículo</b>. Só vale quando os três estiverem certos: escrever só o livro não conta. Cada acerto vale <b>${PTS_SURV} PTS</b>.</span></li><li><span>O jogo só termina quando você tocar em <b>DESISTIR</b>. Tem música e sons de acerto e erro: use o botão de som durante a partida.</span></li></ul><button class="gb ${gm.surv?'on':'alt'}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb big" data-act="gmstart">INICIAR</button></div>`);
+ if(gm.v==='regras')return gPlayWrap(`<div class="gm-hud"><button class="gb alt sm" data-act="gmhome">‹ VOLTAR</button><span class="gm-ttl">JOGO DAS PALAVRAS</span><span></span></div>`,`<div class="gp gm-card gm-intro">${spr('book',6)}<h2 class="gh">PREPARE-SE</h2><ul class="gl-i"><li><span>O livro aparece na tela e você tem <b>${T_ESC/1000} s</b> para escrever o nome.</span></li><li><span>Não precisa tocar no campo nem em OK: ao escrever certo, a resposta é enviada <b>sozinha</b>.</span></li><li><span>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</span></li><li><span><b>Resposta rápida:</b> acertou em até <b>${T_RAP/1000} s</b>? Ganha <b>+${XP_RAP} XP</b> de bônus (no Sobrevivência, até <b>${T_RAP*2/1000} s</b>).</span></li><li><span><b>Sequência:</b> depois de <b>${SEQ_MIN} acertos seguidos</b>, cada acerto a partir do ${SEQ_MIN+1}º vale <b>+${XP_SEQ} XP</b> a mais. Errou, a sequência zera.</span></li><li><span>Não importa maiúscula, minúscula ou acento.</span></li><li><span><b>Sobrevivência:</b> aparece a referência completa (ex.: João 3:16) e você escreve <b>livro, capítulo e versículo</b>. Só vale quando os três estiverem certos: escrever só o livro não conta. Cada acerto vale <b>${PTS_SURV} PTS</b>.</span></li><li><span><b>Livros caindo:</b> cada acerto faz um livro da Bíblia cair na tela. São <b>66 livros</b> para completar a pilha. Você escolhe abaixo se quer essa animação.</span></li><li><span>O jogo só termina quando você tocar em <b>DESISTIR</b>. Tem música e sons de acerto e erro: use o botão de som durante a partida.</span></li></ul><button class="gb ${gm.surv?'on':'alt'}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb ${gm.bk?'on':'alt'}" data-act="gmbk" role="switch" aria-checked="${gm.bk}">${gm.bk?'■':'□'} LIVROS CAINDO</button><button class="gb big" data-act="gmstart">INICIAR</button></div>`);
  if(gm.v==='jogo')return gPlayWrap(`<div class="gm-hud"><button class="gb danger sm" data-act="gmquit" aria-label="Desistir e ver o resultado">DESISTIR</button><span class="gm-ttl">JOGO DAS PALAVRAS</span><span class="gm-hs">PONTOS <b id="gmp">0</b></span></div>`,`<div id="gm" class="gp gm-card"></div>`);
  if(gm.v==='fim'&&gj){const j=gj,pc=gmPct(j.cer.length,j.err.length);return gPlayWrap(`<div class="gm-hud"><span></span><span class="gm-ttl">RESULTADO</span><span></span></div>`,`<div class="gp gm-card gm-res">${spr(j.err.length===0&&j.cer.length>=5?'trophy':'star',5)}<h2 class="gh">PARTIDA FINALIZADA</h2><div class="gm-stats"><div><b>${j.pts}</b><span>Pontuação</span></div><div><b class="ok">${j.cer.length}</b><span>Palavras certas</span></div><div><b class="bad">${j.err.length}</b><span>Palavras erradas</span></div><div><b>${gmFmt(j.tempo)}</b><span>Tempo de jogo</span></div><div><b class="${pc>=70?'ok':pc>=40?'':'bad'}">${pc}%</b><span>Aproveitamento</span></div><div><b>${j.max}</b><span>Melhor sequência</span></div></div><div class="gm-lst"><p><b class="ok">CERTAS:</b> ${j.cer.map(esc).join(', ')||'—'}</p><p><b class="bad">ERRADAS:</b> ${j.err.map(esc).join(', ')||'—'}</p></div><div class="gm-lvb">NV ${lv}</div>${gXpBar(xp)}<div class="gm-act"><button class="gb big" data-act="gmregras">JOGAR DE NOVO</button><button class="gb alt" data-act="gmhome">VOLTAR AOS GAMES</button></div></div>`)}
  const L=rkList(),crown=L[0]&&L[0].pts>0&&L[0].p.id===me,logs=gLogs(),t=hoje(),GD=['S','T','Q','Q','S','S','D'],GN=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
@@ -2274,7 +2321,7 @@ function gamesV(){
  <div class="gm-strip" role="group" aria-label="Escolher jogo"><button class="gm-th on" data-act="gmregras" aria-pressed="true" aria-label="Jogo das Palavras">${spr('book',4)}<span>PALAVRAS</span></button><button class="gm-th lk" data-act="gmlock" aria-label="Jogo 2, bloqueado">${spr('lock',4)}</button><button class="gm-th lk" data-act="gmlock" aria-label="Jogo 3, bloqueado">${spr('lock',4)}</button></div></section></div></div></div>`;
 }
 function gmPaint(h){const g=$('gm');if(g)g.innerHTML=h}
-function gmLayout(){gmPaint(`<div class="gm-top"><div class="gm-num" id="gmn"></div><span class="gm-mode" id="gmm" hidden></span><button class="gb alt sm gm-mute" id="gmmu" type="button" data-act="gmmute" aria-label="${GSND.muted()?'Ligar som':'Desligar som'}" aria-pressed="${!GSND.muted()}">${gmMuteIco()}</button></div><div class="gm-ph" id="gmh"></div><div class="gm-word" id="gmw"></div><div class="gm-tm"><div class="gm-zt" style="flex:1"></div><i id="gmb"></i></div><div class="gm-sec" id="gms"></div><div class="gm-sq" id="gmq"></div><input id="gmi" class="gm-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="${gm.surv?'Digite livro, capítulo e versículo':'Digite a resposta'}" placeholder="${gm.surv?'ex.: João 3:16':'digite aqui'}">`);const i=$('gmi');if(i)i.focus()}
+function gmLayout(){gmPaint(`<div class="gm-top"><button class="gb alt sm gm-bkt" id="gmbt" type="button" data-act="gmbk" aria-label="${GBKON()?'Desligar livros caindo':'Ligar livros caindo'}" aria-pressed="${GBKON()}">${gmBkIco()}</button><div class="gm-num" id="gmn"></div><span class="gm-bkc" id="gmbc" hidden></span><span class="gm-mode" id="gmm" hidden></span><button class="gb alt sm gm-mute" id="gmmu" type="button" data-act="gmmute" aria-label="${GSND.muted()?'Ligar som':'Desligar som'}" aria-pressed="${!GSND.muted()}">${gmMuteIco()}</button></div><div class="gm-ph" id="gmh"></div><div class="gm-word" id="gmw"></div><div class="gm-tm"><div class="gm-zt" style="flex:1"></div><i id="gmb"></i></div><div class="gm-sec" id="gms"></div><div class="gm-sq" id="gmq"></div><input id="gmi" class="gm-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="${gm.surv?'Digite livro, capítulo e versículo':'Digite a resposta'}" placeholder="${gm.surv?'ex.: João 3:16':'digite aqui'}">`);const i=$('gmi');if(i)i.focus()}
 function gmBar(){const t=Date.now()-gj.t0,f=Math.min(1,t/T_ESC),b=$('gmb'),sc=$('gms');if(b)b.style.left=f*100+'%';if(sc)sc.textContent=Math.max(0,Math.ceil((T_ESC-t)/1000))+' s';if(t>=T_ESC)gmEnvia(true)}
 function gmSeq(){
  const q=$('gmq');if(!q||!gj)return;const on=gj.seq>=SEQ_MIN;
@@ -2295,7 +2342,7 @@ function gmNext(){
  if(h)h.textContent=gm.surv?'ESCREVA LIVRO, CAPÍTULO E VERSÍCULO':'ESCREVA O NOME DO LIVRO';
  if(b)b.style.left='0%';
  if(i){i.value='';i.focus()}
- gmSeq();
+ gmSeq();gmBc();
  gt=setInterval(gmBar,100);gmBar();
 }
 /* confere a resposta: no normal vale só o livro; no sobrevivência precisa de livro + capítulo + versículo */
@@ -2320,7 +2367,7 @@ function gmResp(ok){
   if(XP_RAP>0&&dt<=(gm.surv?T_RAP*2:T_RAP)){pt+=XP_RAP;bn.push('RÁPIDO +'+XP_RAP);gj.rap++}
   const bs=XP_SEQ>0&&gj.seq>=SEQ_MIN;
   if(bs){pt+=XP_SEQ;bn.push('SEQUÊNCIA +'+XP_SEQ)}
-  gj.seq++;gj.max=Math.max(gj.max,gj.seq);gj.pts+=pt;gj.cer.push(nm);xpAdd(pt);gmBook();
+  gj.seq++;gj.max=Math.max(gj.max,gj.seq);gj.pts+=pt;gj.cer.push(nm);(gj.bk=gj.bk||[]).push(gj.l[0]);xpAdd(pt);gmBook();
   GSND.ok(gj.seq-1,bn.some(x=>x[0]==='R'),bs);
  }else{
   gj.seq=0;gj.err.push(nm);GSND.bad();
@@ -2344,7 +2391,15 @@ Object.assign(act,{
  gmhome:()=>{GSND.stop();gm.v='home';render();scrollTo(0,0)},
  gmlock:()=>toast('Jogo indisponível'),
  gmsurv:()=>{gm.surv=!gm.surv;render()},
- gmstart:()=>{GBK.cols=0;gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null,ph:'',seq:0,max:0,rap:0};render();gmLayout();GSND.start(gm.surv);gmNext()},
+ gmbk:()=>{
+  gm.bk=!gm.bk;try{localStorage.setItem('gm_livros',gm.bk?'1':'0')}catch(e){}
+  if(gm.v==='jogo'){
+   gmBkApply();gmBc();const b=$('gmbt');
+   if(b){b.innerHTML=gmBkIco();b.setAttribute('aria-label',gm.bk?'Desligar livros caindo':'Ligar livros caindo');b.setAttribute('aria-pressed',String(gm.bk))}
+   const i=$('gmi');if(i)i.focus()
+  }else render()
+ },
+ gmstart:()=>{GBK.cols=0;gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],bk:[],err:[],fila:[],l:null,cap:null,ph:'',seq:0,max:0,rap:0};render();gmLayout();GSND.start(gm.surv);gmNext()},
  gmsend:()=>{const i=$('gmi');if(i)i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},
  gmmute:()=>{
   const m=GSND.toggle(),b=$('gmmu');
