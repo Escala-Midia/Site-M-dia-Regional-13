@@ -180,7 +180,7 @@ button:active:not(:disabled){transform:scale(.95)}
 
 /* ===================================================================
    GAMES · identidade arcade 16 bits (azul-marinho, roxo, preto e dourado)
-   Tudo escopado em .gm / body.gm: não altera as outras telas.
+   Tudo escopado em .gm / body.gmb: não altera as outras telas.
    =================================================================== */
 .gxp-pill{background:#f0c24b;color:#2a1a05;border-radius:0;padding:6px 10px;font:10px/1 'Press Start 2P','Courier New',monospace;min-height:0;box-shadow:0 -2px 0 0 #2a1a05,0 2px 0 0 #2a1a05,-2px 0 0 0 #2a1a05,2px 0 0 0 #2a1a05,inset 0 -3px 0 0 #b8801a;margin:2px}
 .gxp-pill:active{transform:translateY(1px)}
@@ -210,13 +210,13 @@ button:active:not(:disabled){transform:scale(.95)}
 @keyframes glvin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- base da área de Games ---------- */
-body.gm{background:#07061a}
-body.gm::before{background:#0b0a1f}
-body.gm .top{background:#0b0a1fe8}
-body.gm main{max-width:1240px;padding:0 clamp(10px,2.2vw,32px) 110px}
+body.gmb{background:#07061a}
+body.gmb::before{background:#0b0a1f}
+body.gmb .top{background:#0b0a1fe8}
+body.gmb main{max-width:1240px;padding:0 clamp(10px,2.2vw,32px) 110px}
 body.gm-play .top,body.gm-play .tabs{display:none}
 body.gm-play main{padding-bottom:10px;max-width:1100px}
-.gm{--g0:#07061a;--g1:#0b0a1f;--g2:#14173d;--g3:#1d2160;--gp:#8a4fd8;--gq:#5b2ea6;--gd:#f0c24b;--gdd:#b8801a;--gt:#f4eefc;--gm:#b9afe0;--gok:#5cf2a0;--gbad:#ff6b7e;--gs:3;
+.gm{--gdt:#f0c24b;--bkv:rgba(7,6,26,.82);--g0:#07061a;--g1:#0b0a1f;--g2:#14173d;--g3:#1d2160;--gp:#8a4fd8;--gq:#5b2ea6;--gd:#f0c24b;--gdd:#b8801a;--gt:#f4eefc;--gm:#b9afe0;--gok:#5cf2a0;--gbad:#ff6b7e;--gs:3;
  color:var(--gt);font-family:'VT323','Courier New',monospace;font-size:21px;line-height:1.25;position:relative;color-scheme:dark}
 .gm *{box-sizing:border-box}
 .gm .spr{image-rendering:pixelated;flex:none}
@@ -224,7 +224,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm h1,.gm h2,.gm h3{font-family:'Press Start 2P','Courier New',monospace;font-weight:400;letter-spacing:0}
 .gm p{margin:6px 0}
 .gm label{color:var(--gm);font-size:20px;margin:12px 0 4px}
-.gm input,.gm textarea{background:var(--g0);color:var(--gd);border-radius:0;border:0;font:24px/1.2 'VT323','Courier New',monospace;min-height:46px;box-shadow:0 -3px 0 0 var(--gq),0 3px 0 0 var(--gq),-3px 0 0 0 var(--gq),3px 0 0 0 var(--gq);margin:3px;width:calc(100% - 6px)}
+.gm input,.gm textarea{background:var(--g0);color:var(--gdt);border-radius:0;border:0;font:24px/1.2 'VT323','Courier New',monospace;min-height:46px;box-shadow:0 -3px 0 0 var(--gq),0 3px 0 0 var(--gq),-3px 0 0 0 var(--gq),3px 0 0 0 var(--gq);margin:3px;width:calc(100% - 6px)}
 .gm input[type=checkbox]{width:22px!important;height:22px;min-height:0;margin:0 10px 0 0;box-shadow:0 0 0 3px var(--gq);background:var(--g0)}
 .gm input[type=checkbox]:checked{background:var(--gd)}
 .gm input[type=checkbox]:checked::after{border-color:#2a1a05}
@@ -261,10 +261,10 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 /* cabeçalho e abas */
 .gm-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:14px 4px 4px}
 .gm-logo{display:flex;align-items:center;gap:12px}
-.gm-logo h1{font-size:clamp(20px,3.6vw,34px);margin:0;color:var(--gd);text-shadow:3px 3px 0 var(--gq),6px 6px 0 var(--g0);line-height:1.1}
+.gm-logo h1{font-size:clamp(20px,3.6vw,34px);margin:0;color:var(--gdt);text-shadow:3px 3px 0 var(--gq),6px 6px 0 var(--g0);line-height:1.1}
 .gtabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 14px}
 .gm-bar .gtabs{order:3;flex-basis:100%;margin:6px 0 10px}
-.gh{font-size:13px;color:var(--gd);margin:0 0 12px;line-height:1.5;text-shadow:2px 2px 0 #000}
+.gh{font-size:13px;color:var(--gdt);margin:0 0 12px;line-height:1.5;text-shadow:2px 2px 0 #000}
 .gh2{font-size:11px;color:var(--gm);margin:16px 0 8px}
 
 /* HOME */
@@ -274,7 +274,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-av .av{margin:3px}
 .gm-crown{position:absolute;left:50%;top:-30px;transform:translateX(-50%) rotate(-8deg);z-index:2;animation:crg 2.4s steps(2) infinite alternate}
 .gm-pn{font:14px/1.3 'Press Start 2P','Courier New',monospace;margin:12px 0 4px;overflow-wrap:anywhere}
-.gm-lv{color:var(--gd);font-size:24px}
+.gm-lv{color:var(--gdt);font-size:24px}
 .gm-xt{color:var(--gm);font-size:20px}
 .gm-xt b{color:var(--gt)}
 .gm-mini{display:flex;justify-content:center;gap:18px;margin:10px 0;font-size:22px}
@@ -289,7 +289,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gcart.lk .gcart-art{background:linear-gradient(#07061a,#14173d);filter:grayscale(.55)}
 .gtag{font:9px 'Press Start 2P','Courier New',monospace;color:var(--gbad);padding:8px 6px;border:3px dashed #ff6b7e66}
 .gm-dz{display:flex;gap:14px;align-items:center;margin-bottom:14px;box-shadow:0 -4px 0 0 var(--gq),0 4px 0 0 var(--gq),-4px 0 0 0 var(--gq),4px 0 0 0 var(--gq)}
-.gm-dz b{font:10px/1.5 'Press Start 2P','Courier New',monospace;color:var(--gd)}
+.gm-dz b{font:10px/1.5 'Press Start 2P','Courier New',monospace;color:var(--gdt)}
 .gm-dz p{margin:4px 0 0;color:var(--gm)}
 
 /* BARRAS */
@@ -298,7 +298,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-bl b{color:var(--gt);font-weight:400}
 .gm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:8px 0}
 .gm-stats>div{background:var(--g0);padding:12px 8px;text-align:center}
-.gm-stats b{display:block;font:16px/1.2 'Press Start 2P','Courier New',monospace;color:var(--gd);font-weight:400;margin-bottom:6px;overflow-wrap:anywhere}
+.gm-stats b{display:block;font:16px/1.2 'Press Start 2P','Courier New',monospace;color:var(--gdt);font-weight:400;margin-bottom:6px;overflow-wrap:anywhere}
 .gm-stats b.ok{color:var(--gok)}.gm-stats b.bad{color:var(--gbad)}
 .gm-stats span{color:var(--gm);font-size:19px}
 .gm-xg{box-shadow:inset 0 0 0 3px var(--gd)}
@@ -307,19 +307,19 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-rn{display:flex;align-items:center;gap:6px;min-width:0}
 .gm-rn b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gm-rn .av{width:30px!important;height:30px!important}
-.gm-rl{color:var(--gd)}.gm-rx{text-align:right;color:var(--gm)}
+.gm-rl{color:var(--gdt)}.gm-rx{text-align:right;color:var(--gm)}
 .gm-nt{color:var(--gm);font-size:19px}
 
 /* MEU XP */
 .gm-xpg{display:grid;gap:18px;grid-template-columns:1fr}
 .gm-xtop{display:flex;align-items:center;gap:14px}
 .gm-big{font-size:26px;margin:10px 0 2px}
-.gm-big b{font:24px 'Press Start 2P','Courier New',monospace;color:var(--gd);font-weight:400}
+.gm-big b{font:24px 'Press Start 2P','Courier New',monospace;color:var(--gdt);font-weight:400}
 .gl,.gl-i{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .gl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px;background:var(--g0)}
 .gl li.ok{box-shadow:inset 3px 0 0 var(--gok)}
 .gl .gl-n{display:flex;align-items:center;gap:6px;min-width:0}
-.gl .gl-x{color:var(--gd);font:10px 'Press Start 2P','Courier New',monospace;white-space:nowrap;font-weight:400}
+.gl .gl-x{color:var(--gdt);font:10px 'Press Start 2P','Courier New',monospace;white-space:nowrap;font-weight:400}
 .gl .gl-d{color:var(--gm);font-weight:400;white-space:nowrap}
 .gl-e{color:var(--gm)}
 .gl-i li{display:flex;align-items:center;gap:10px;padding:6px 8px;background:var(--g0)}
@@ -335,19 +335,19 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-cfg{display:grid;gap:18px;grid-template-columns:1fr}
 .gm-tw{overflow-x:auto}
 .gm-tw table{width:100%;border-collapse:collapse;min-width:520px}
-.gm-tw th{font:9px/1.4 'Press Start 2P','Courier New',monospace;color:var(--gd);text-align:left;padding:8px 6px;font-weight:400}
+.gm-tw th{font:9px/1.4 'Press Start 2P','Courier New',monospace;color:var(--gdt);text-align:left;padding:8px 6px;font-weight:400}
 .gm-tw td{padding:6px;border-top:2px solid var(--g0)}
 .gm-tw td .av{width:26px!important;height:26px!important;vertical-align:middle}
 
 /* TELA DO JOGO */
 .gm-play-wrap{display:grid;grid-template-rows:auto 1fr;gap:10px;min-height:calc(100vh - 8px);min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 8px);padding-top:10px}
 .gm-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.gm-ttl{font:11px 'Press Start 2P','Courier New',monospace;color:var(--gd);text-shadow:2px 2px 0 #000}
-.gm-hs{font-size:24px;color:var(--gm)}.gm-hs b{color:var(--gd);font-weight:400}
+.gm-ttl{font:11px 'Press Start 2P','Courier New',monospace;color:var(--gdt);text-shadow:2px 2px 0 #000}
+.gm-hs{font-size:24px;color:var(--gm)}.gm-hs b{color:var(--gdt);font-weight:400}
 .gm-stage{display:grid;place-items:center;padding-bottom:14px;min-height:0}
 .gm-card{width:min(100%,880px);display:grid;gap:clamp(8px,2vh,18px);justify-items:center;text-align:center;padding:clamp(12px,3vh,28px) clamp(12px,3vw,32px)}
 .gm-ph{font:clamp(10px,1.6vh,13px)/1.4 'Press Start 2P','Courier New',monospace;color:var(--gm);min-height:1.4em}
-.gm-word{font:clamp(40px,min(11vw,16vh),120px)/1 'VT323','Courier New',monospace;color:var(--gd);text-shadow:4px 4px 0 var(--gq);max-width:100%;overflow-wrap:anywhere;min-height:1em;transition:opacity .12s steps(2)}
+.gm-word{font:clamp(40px,min(11vw,16vh),120px)/1 'VT323','Courier New',monospace;color:var(--gdt);text-shadow:4px 4px 0 var(--gq);max-width:100%;overflow-wrap:anywhere;min-height:1em;transition:opacity .12s steps(2)}
 .gm-word.ok{color:var(--gok);text-shadow:4px 4px 0 #0c5a37}
 .gm-word.gone{opacity:0}
 .gm-tm{position:relative;display:flex;width:min(100%,640px);height:22px;background:var(--g0);box-shadow:0 -3px 0 0 #000,0 3px 0 0 #000,-3px 0 0 0 #000,3px 0 0 0 #000;margin:4px 0}
@@ -359,11 +359,11 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-in:disabled{opacity:.45;box-shadow:0 -3px 0 0 #3b1c78,0 3px 0 0 #3b1c78,-3px 0 0 0 #3b1c78,3px 0 0 0 #3b1c78}
 .gm-in.shake{animation:gsk .3s steps(6)}
 @keyframes gsk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.gm-fb{font:clamp(10px,1.6vh,12px)/1.4 'Press Start 2P','Courier New',monospace;color:var(--gd);min-height:1.6em}
+.gm-fb{font:clamp(10px,1.6vh,12px)/1.4 'Press Start 2P','Courier New',monospace;color:var(--gdt);min-height:1.6em}
 .gm-intro .gl-i{text-align:left;width:min(100%,560px);margin:6px 0}
 .gm-dzn{font:10px/1.5 'Press Start 2P','Courier New',monospace;color:var(--gok)}
 .gm-act{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
-.gm-lvb{font-size:24px;color:var(--gd)}
+.gm-lvb{font-size:24px;color:var(--gdt)}
 .gm-res .gl{width:min(100%,520px);text-align:left}
 .gm-res .gm-stats{width:100%}
 
@@ -379,7 +379,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-dd button:hover{background:var(--g3)}
 .gm-ddh{display:flex;gap:12px;align-items:center;border-bottom:3px solid var(--g0);padding-bottom:10px;margin-bottom:6px}
 .gm-ddh b{font:11px/1.5 'Press Start 2P','Courier New',monospace;display:block;font-weight:400}
-.gm-ddh span{color:var(--gd);font-size:22px}
+.gm-ddh span{color:var(--gdt);font-size:22px}
 .gm-wel{display:flex;align-items:center;gap:12px;margin:4px}
 .gm-wel h2{font-size:14px;margin:0;line-height:1.6}
 .gm-left{display:contents}
@@ -391,7 +391,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-dc .spr{filter:grayscale(1) brightness(.55)}
 .gm-dia.on .gm-dc{background:#c2570b}.gm-dia.on .gm-dc .spr{filter:none}
 .gm-dia i{display:block;font:normal 9px/1 'Press Start 2P','Courier New',monospace;color:var(--gm);margin-top:8px}
-.gm-dia.hj i{color:var(--gd)}
+.gm-dia.hj i{color:var(--gdt)}
 .gm-hero{background:var(--g2);margin:4px;box-shadow:0 -4px 0 0 var(--gd),0 4px 0 0 var(--gd),-4px 0 0 0 var(--gd),4px 0 0 0 var(--gd)}
 .gm-hero.lk{box-shadow:0 -4px 0 0 var(--g0),0 4px 0 0 var(--g0),-4px 0 0 0 var(--g0),4px 0 0 0 var(--g0)}
 .gm-ha{position:relative;overflow:hidden;background:#0b0a1f;display:grid;place-items:center;height:clamp(190px,34vh,380px)}
@@ -400,7 +400,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-bk{position:relative;margin-top:-6%}
 .gm-s1,.gm-s2{position:absolute}.gm-s1{left:12%;top:14%}.gm-s2{right:14%;top:24%}
 .gm-ht{position:absolute;left:0;right:0;bottom:7%;text-align:center}
-.gm-ht b{display:block;font:400 clamp(14px,3.2vw,30px)/1.25 'Press Start 2P','Courier New',monospace;color:var(--gd);text-shadow:3px 3px 0 var(--gq),5px 5px 0 #000}
+.gm-ht b{display:block;font:400 clamp(14px,3.2vw,30px)/1.25 'Press Start 2P','Courier New',monospace;color:var(--gdt);text-shadow:3px 3px 0 var(--gq),5px 5px 0 #000}
 .gm-hero.lk .gm-ha{background:linear-gradient(#07061a,#14173d)}.gm-hero.lk .gm-bk .spr{filter:grayscale(.5)}.gm-hero.lk .gm-ht b{color:var(--gm);text-shadow:3px 3px 0 #000}
 .gm-hb{padding:14px 16px 16px;text-align:center}
 .gm-hb h3{font-size:14px;line-height:1.5;color:var(--gt);margin:0 0 6px}
@@ -411,7 +411,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .gm-th.on{box-shadow:0 -4px 0 0 var(--gd),0 4px 0 0 var(--gd),-4px 0 0 0 var(--gd),4px 0 0 0 var(--gd)}
 .gm-th.lk .spr{filter:grayscale(.4)}
 .gm-th:focus-visible{outline:3px solid var(--gd);outline-offset:3px}
-.gm-num{font:clamp(20px,4.6vh,38px)/1 'Press Start 2P','Courier New',monospace;color:var(--gd);text-shadow:3px 3px 0 var(--gq)}
+.gm-num{font:clamp(20px,4.6vh,38px)/1 'Press Start 2P','Courier New',monospace;color:var(--gdt);text-shadow:3px 3px 0 var(--gq)}
 .gm-hs{white-space:nowrap}
 @media (min-width:900px){.gm-bar{flex-wrap:nowrap}.gm-bar .gtabs{order:0;flex-basis:auto;margin:0 auto 0 18px}.gm-bar .gm-logo{flex:none}}
 
@@ -442,7 +442,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
  .gm-cfg{grid-template-columns:repeat(2,1fr)}
 }
 @media (min-width:1700px){
- body.gm main{max-width:1440px}
+ body.gmb main{max-width:1440px}
  .gm{--gs:5;font-size:24px}
  .gm-word{font-size:clamp(60px,min(9vw,15vh),150px)}
 }
@@ -702,6 +702,59 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .bpk{padding:4px!important;min-width:46px;min-height:46px;display:inline-grid;place-items:center}
 .bpi{width:34px;height:34px;display:block}
 .bfn{font-size:15px;min-height:40px}
+
+/* ===== Livros que caem ao acertar (fundo do jogo) ===== */
+.gm-books{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gm-books::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 44%,var(--bkv),transparent 80%)}
+.gbk{position:absolute;display:block;box-sizing:border-box;background:linear-gradient(90deg,rgba(0,0,0,.3) 0 8%,transparent 8%),linear-gradient(0deg,rgba(0,0,0,.28) 0 16%,transparent 16%),linear-gradient(180deg,rgba(255,255,255,.24) 0 14%,transparent 14%),var(--bkc,#c0392b);box-shadow:inset 0 0 0 3px #120d2b;opacity:.92}
+.gbk::before{content:"";position:absolute;left:24%;top:30%;width:38%;height:32%;background:#f0c24b;box-shadow:inset 0 -3px 0 #b8801a}
+.gbk::after{content:"";position:absolute;right:3px;top:3px;bottom:3px;width:11%;background:repeating-linear-gradient(0deg,#f6edd2 0 2px,#cdbd8f 2px 3px)}
+.gbk.drop{animation:gbkd .8s both}
+@keyframes gbkd{0%{transform:translateY(var(--fy));animation-timing-function:cubic-bezier(.5,0,1,.6)}70%{transform:translateY(0);animation-timing-function:ease-out}82%{transform:translateY(-9px);animation-timing-function:ease-in}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.gbk.drop{animation:none}}
+
+/* ===== Games: tema claro (acompanha o modo claro do site) ===== */
+@media (prefers-color-scheme:light){
+:root:not([data-tema="dark"]) .gm{--g0:#efe8ff;--g1:#ffffff;--g2:#e4d9fb;--g3:#d3c3f6;--gp:#7d49d6;--gq:#b49af0;--gd:#f0b429;--gdd:#c58a12;--gdt:#8a4f00;--gt:#241a4a;--gm:#5e5489;--gok:#0f8a52;--gbad:#c7243d;--bkv:rgba(255,255,255,.78);color-scheme:light}
+:root:not([data-tema="dark"]) body.gmb{background:#cfe6ff}
+:root:not([data-tema="dark"]) body.gmb::before{background:#cfe6ff}
+:root:not([data-tema="dark"]) .gm-scene{background:linear-gradient(#8fd0ff 0%,#cdeaff 46%,#fff0cf 84%,#ffdca8 100%)}
+:root:not([data-tema="dark"]) .gm-scene .st,:root:not([data-tema="dark"]) .gm-scene .mn{display:none}
+:root:not([data-tema="dark"]) .gm-scene::before{content:"";position:absolute;right:8%;top:calc(8% + env(safe-area-inset-top,0px));width:calc(14px*var(--gs));height:calc(14px*var(--gs));background:#ffd23f;box-shadow:0 0 0 calc(3px*var(--gs)) #ffe68a,0 0 calc(34px*var(--gs)) calc(12px*var(--gs)) #fff2b8aa}
+:root:not([data-tema="dark"]) .gm-scene .ca{filter:brightness(1.9) saturate(.6);opacity:.85}
+:root:not([data-tema="dark"]) .gm .gh,:root:not([data-tema="dark"]) .gm .gm-ttl,:root:not([data-tema="dark"]) .gm .gm-ph{text-shadow:none}
+:root:not([data-tema="dark"]) .gm .gm-ttl,:root:not([data-tema="dark"]) .gm .gh{text-shadow:2px 2px 0 var(--gq)}
+:root:not([data-tema="dark"]) .gm-word.ok{text-shadow:4px 4px 0 #bfe9d3}
+:root:not([data-tema="dark"]) .gm-word.bad{text-shadow:4px 4px 0 #f6c3cb}
+:root:not([data-tema="dark"]) body.gmb .top{background:var(--bg)}
+:root:not([data-tema="dark"]) body.gmb:not(.gm-play) .tabs{background:var(--tabbg);border-right-color:var(--bd)}
+:root:not([data-tema="dark"]) body.gmb .tabs-b{border-bottom-color:var(--bd)}
+:root:not([data-tema="dark"]) body.gmb .tabs-b b{color:var(--tx)}
+:root:not([data-tema="dark"]) body.gmb .tabs button{color:var(--mut)}
+:root:not([data-tema="dark"]) body.gmb .tabs button.on{color:#fff}
+:root:not([data-tema="dark"]) body.gmb:not(.gm-play) .tabs button:not(.on):hover{background:var(--card3);color:var(--tx)}
+:root:not([data-tema="dark"]) body.gmb .top .ib{background:var(--card2);color:var(--tx)}
+}
+
+:root[data-tema="light"] .gm{--g0:#efe8ff;--g1:#ffffff;--g2:#e4d9fb;--g3:#d3c3f6;--gp:#7d49d6;--gq:#b49af0;--gd:#f0b429;--gdd:#c58a12;--gdt:#8a4f00;--gt:#241a4a;--gm:#5e5489;--gok:#0f8a52;--gbad:#c7243d;--bkv:rgba(255,255,255,.78);color-scheme:light}
+:root[data-tema="light"] body.gmb{background:#cfe6ff}
+:root[data-tema="light"] body.gmb::before{background:#cfe6ff}
+:root[data-tema="light"] .gm-scene{background:linear-gradient(#8fd0ff 0%,#cdeaff 46%,#fff0cf 84%,#ffdca8 100%)}
+:root[data-tema="light"] .gm-scene .st,:root[data-tema="light"] .gm-scene .mn{display:none}
+:root[data-tema="light"] .gm-scene::before{content:"";position:absolute;right:8%;top:calc(8% + env(safe-area-inset-top,0px));width:calc(14px*var(--gs));height:calc(14px*var(--gs));background:#ffd23f;box-shadow:0 0 0 calc(3px*var(--gs)) #ffe68a,0 0 calc(34px*var(--gs)) calc(12px*var(--gs)) #fff2b8aa}
+:root[data-tema="light"] .gm-scene .ca{filter:brightness(1.9) saturate(.6);opacity:.85}
+:root[data-tema="light"] .gm .gh,:root[data-tema="light"] .gm .gm-ttl,:root[data-tema="light"] .gm .gm-ph{text-shadow:none}
+:root[data-tema="light"] .gm .gm-ttl,:root[data-tema="light"] .gm .gh{text-shadow:2px 2px 0 var(--gq)}
+:root[data-tema="light"] .gm-word.ok{text-shadow:4px 4px 0 #bfe9d3}
+:root[data-tema="light"] .gm-word.bad{text-shadow:4px 4px 0 #f6c3cb}
+:root[data-tema="light"] body.gmb .top{background:var(--bg)}
+:root[data-tema="light"] body.gmb:not(.gm-play) .tabs{background:var(--tabbg);border-right-color:var(--bd)}
+:root[data-tema="light"] body.gmb .tabs-b{border-bottom-color:var(--bd)}
+:root[data-tema="light"] body.gmb .tabs-b b{color:var(--tx)}
+:root[data-tema="light"] body.gmb .tabs button{color:var(--mut)}
+:root[data-tema="light"] body.gmb .tabs button.on{color:#fff}
+:root[data-tema="light"] body.gmb:not(.gm-play) .tabs button:not(.on):hover{background:var(--card3);color:var(--tx)}
+:root[data-tema="light"] body.gmb .top .ib{background:var(--card2);color:var(--tx)}
 </style>
 </head>
 <body class="lg">
@@ -1532,11 +1585,11 @@ function render(){
  const app=$('app');
  if(me&&!PEOPLE.find(p=>p.id===me)){me=null;try{MS.removeItem('me_midia')}catch(e){}}
  document.body.classList.toggle('lg',!me);
- if(!me){document.body.classList.remove('gm','gm-play');app.innerHTML=login();return}
+ if(!me){document.body.classList.remove('gmb','gm-play');app.innerHTML=login();return}
  const s=SECTIONS.find(x=>x.k===tab&&vis(x))||SECTIONS[0];tab=s.k;
  if(tab==='avisos'||tab==='notificacoes'){novos=new Set(naoLidos().map(a=>a.id));let ch=0;S.avisos.forEach(a=>{a.lido=a.lido||[];if(!a.lido.includes(me)){a.lido.push(me);ch=1;xpAdd(CFG().aviso)}});if(tab==='notificacoes'&&dsMarcar())ch=1;if(ch)save()}
  if(typeof GSND!=='undefined'&&(tab!=='games'||gm.v!=='jogo'))GSND.stop();
- xpApply();xpLogin();document.body.classList.toggle('gm',tab==='games');document.body.classList.toggle('gm-play',tab==='games'&&gm.v!=='home');const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
+ xpApply();xpLogin();document.body.classList.toggle('gmb',tab==='games');document.body.classList.toggle('gm-play',tab==='games'&&gm.v!=='home');const p=P(me),dot=naoLidos().length?'<i class="dot"></i>':'';
  const top=`<header class="top">${who(p,38)}<div class="row" style="gap:6px">${themeBtn()}<button class="btn2 ib" data-act="go" data-t="games" aria-label="Games">${lu('gamepad',20)}</button>${iconBtn('notificacoes','Notificações',ICO.bell,notifCount())}${iconBtn('pendencias','Pendências',ICO.alvo,pendCount())}<button class="btn2 ib" data-act="menu" aria-label="Abrir menu" aria-expanded="${menu}">${ICO.menu}</button></div></header>`;
  const nav=`<nav class="tabs" aria-label="Seções"><div class="tabs-b"><img class="logo" src="${LOGO}" alt=""><b>Escalas da Mídia</b></div>${BAR.map(([k,l])=>`<button data-act="go" data-t="${k}" class="${tab===k?'on':''}">${l}${k==='avisos'&&tab!=='avisos'?dot:''}</button>`).join('')}</nav>`;
  const dr=menu?drawerHTML(p):'';
@@ -2057,7 +2110,7 @@ const gmPct=(c,e)=>c+e?Math.round(c/(c+e)*100):0;
 /* ---------- Som do jogo: música de fundo + toques de acerto e erro (Web Audio, sem arquivos) ---------- */
 const GSND=(()=>{
  const AC=window.AudioContext||window.webkitAudioContext;
- let ctx=null,master=null,mus=null,sfx=null,tmr=0,stp=0,nxt=0,run=false,mudo=false,modo=0,noise=null;
+ let ctx=null,master=null,mus=null,sfx=null,sil=null,tmr=0,stp=0,nxt=0,run=false,mudo=false,modo=0,noise=null;
  try{mudo=localStorage.getItem('gm_mudo')==='1'}catch(e){}
  const hz=n=>440*Math.pow(2,(n-69)/12);
  const MAJ=[0,2,4,7,9,12,14,16],MIN=[0,3,5,7,10,12,15,17];
@@ -2070,14 +2123,29 @@ const GSND=(()=>{
  function init(){
   if(!AC)return false;
   if(!ctx){
-   ctx=new AC();master=ctx.createGain();master.gain.value=mudo?0:1;master.connect(ctx.destination);
+   ctx=new AC();master=ctx.createGain();master.gain.value=mudo?0:1;
+   const cp=ctx.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=6;master.connect(cp);cp.connect(ctx.destination);
    mus=ctx.createGain();mus.gain.value=.0001;mus.connect(master);
-   sfx=ctx.createGain();sfx.gain.value=.55;sfx.connect(master);
+   sfx=ctx.createGain();sfx.gain.value=.9;sfx.connect(master);
    noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   }
-  if(ctx.state==='suspended')ctx.resume();
+  silencioso();
+  if(ctx.state!=='running')ctx.resume();
   return true;
  }
+ /* iPhone: sem isto o som do navegador some quando o aparelho está no modo silencioso */
+ function silencioso(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{
+   if(!sil){
+    const n=2000,b=new Uint8Array(44+n),dv=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+    w(0,'RIFF');dv.setUint32(4,36+n,true);w(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,'data');dv.setUint32(40,n,true);b.fill(128,44);
+    sil=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));sil.loop=true;sil.volume=.05;
+   }
+   sil.play().catch(()=>{});
+  }catch(e){}
+ }
+ ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>{if(ctx&&run&&ctx.state!=='running')ctx.resume().catch(()=>{})},{passive:true}));
  function tone(t,n,dur,type,vol,dest,slide){
   const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(hz(n),t);
   if(slide)o.frequency.exponentialRampToValueAtTime(hz(n+slide),t+dur);
@@ -2095,7 +2163,7 @@ const GSND=(()=>{
  }
  function passo(t,s){
   const P=TR[modo],bar=Math.floor(s/16)%4,k=s%16,ch=P.ch[bar],root=ch[0],pent=ch[1]?MAJ:MIN,tri=ch[1]?[0,4,7]:[0,3,7];
-  if(k%4===0||k===10)tone(t,root-12+(k===10?7:0),.2,'triangle',.85,mus);
+  if(k%4===0||k===10){tone(t,root-12+(k===10?7:0),.2,'triangle',.9,mus);tone(t,root+(k===10?7:0),.18,'square',.12,mus)}
   if(k%2===0)tone(t,root+tri[[0,1,2,1][(k/2)%4]],.11,'square',.1,mus);
   const li=P.lead[bar][k];if(li>=0)tone(t,root+12+pent[li],k%4===0?.2:.13,'square',.15,mus);
   if(k===0||k===8||(modo&&k===6))kick(t);
@@ -2107,12 +2175,12 @@ const GSND=(()=>{
  return{
   start(surv){
    if(!init())return;modo=surv?1:0;stp=0;nxt=ctx.currentTime+.1;run=true;
-   mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.13,ctx.currentTime,.25);
+   mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.5,ctx.currentTime,.25);
    clearInterval(tmr);tmr=setInterval(tick,40);tick();
   },
   stop(){
    if(!run)return;run=false;clearInterval(tmr);
-   if(ctx){mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.0001,ctx.currentTime,.08)}
+   if(ctx){mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.0001,ctx.currentTime,.08)}if(sil)sil.pause();
   },
   /* toque de acerto: arpejo ascendente que sobe de tom conforme a sequência */
   ok(seq,rap,bonusSeq){
@@ -2151,9 +2219,45 @@ const sprUri=o=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www
 const gDia=(d,k)=>ld(new Date(new Date(d+'T12:00').getTime()+k*864e5));
 function gSemana(){const t=hoje(),off=(new Date(t+'T12:00').getDay()+6)%7,ini=gDia(t,-off);return Array.from({length:7},(_,k)=>gDia(ini,k))}
 function gLogs(){const l=((gmG().login||{})[me])||{d:'',seq:0},st=new Set();if(l.d)for(let k=0;k<l.seq;k++)st.add(gDia(l.d,-k));return st}
-const gScene=()=>`<div class="gm-scene" aria-hidden="true"><div class="st"></div><div class="mn">${spr('moon',7)}</div><div class="ca"></div></div>`;
+
+/* ---- Livros que caem no fundo a cada palavra certa (a pilha cobre a tela inteira e para quando enche) ---- */
+const BKCORES=['#c0392b','#2e86de','#27ae60','#8e44ad','#e67e22','#16a085','#d4a017','#c2185b','#3949ab','#00897b'];
+const GBK={cols:0,rows:0,seq:[],h:[]};
+function gbkGrid(){
+ const W=innerWidth,H=innerHeight,w0=Math.max(84,Math.min(150,W*.22)),cols=Math.max(2,Math.floor(W/w0)),rows=Math.max(3,Math.round(H/((W/cols)*.36)));
+ if(cols!==GBK.cols||rows!==GBK.rows){GBK.cols=cols;GBK.rows=rows;GBK.seq=[];GBK.h=Array(cols).fill(0)}
+}
+/* o i-ésimo livro: sempre na coluna mais baixa (com um pouco de sorteio), então a tela enche por igual */
+function gbkNext(i){
+ const G=GBK;
+ while(G.seq.length<=i){
+  const k=G.seq.length;if(k>=G.cols*G.rows)return null;
+  const mn=Math.min(...G.h),ok=[];G.h.forEach((v,c)=>{if(v<G.rows&&v<=mn+1)ok.push(c)});
+  const r=Math.abs(Math.sin((k+1)*12.9898+7)*43758.5453)%1,c=ok[Math.floor(r*ok.length)],row=G.h[c]++;
+  const cor=BKCORES[Math.floor((Math.abs(Math.sin((k+3)*78.233)*12345.678)%1)*BKCORES.length)];
+  G.seq.push([c,row,cor]);
+ }
+ return G.seq[i];
+}
+function gbkEl(b,drop){
+ const G=GBK,w=100/G.cols,h=100/G.rows,top=(G.rows-1-b[1])*h;
+ return `<i class="gbk${drop?' drop':''}" style="left:${(b[0]*w).toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${h.toFixed(3)}%;--bkc:${b[2]}${drop?';--fy:-'+Math.round((top+h)*innerHeight/100+24)+'px':''}"></i>`;
+}
+function gbkAll(n){gbkGrid();let o='';for(let i=0;i<n;i++){const b=gbkNext(i);if(!b)break;o+=gbkEl(b)}return o}
+function gmBook(){
+ const c=$('gmbk');if(!c)return;
+ gbkGrid();const b=gbkNext(c.childElementCount);if(!b)return;
+ c.insertAdjacentHTML('beforeend',gbkEl(b,true));
+ const el=c.lastElementChild;el.addEventListener('animationend',()=>el.classList.remove('drop'),{once:true});
+}
+addEventListener('resize',()=>{
+ const c=$('gmbk');if(!c)return;
+ const n=c.childElementCount,a=GBK.cols+'x'+GBK.rows;gbkGrid();
+ if(GBK.cols+'x'+GBK.rows!==a)c.innerHTML=gbkAll(n);
+});
+const gScene=(bk)=>`<div class="gm-scene" aria-hidden="true"><div class="st"></div><div class="mn">${spr('moon',7)}</div><div class="ca"></div>${bk?`<div class="gm-books" id="gmbk">${gbkAll(gm.v==='fim'&&gj?gj.cer.length:0)}</div>`:''}</div>`;
 const gXpBar=x=>{const pr=x%100;return `<div class="gxp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pr}"><i style="width:${pr}%"></i><span>${pr}/100</span></div>`};
-const gPlayWrap=(hud,inner)=>`<div class="gm gmplay">${gScene()}<div class="gm-wrap gm-play-wrap">${hud}<div class="gm-stage">${inner}</div></div></div>`;
+const gPlayWrap=(hud,inner)=>`<div class="gm gmplay">${gScene(true)}<div class="gm-wrap gm-play-wrap">${hud}<div class="gm-stage">${inner}</div></div></div>`;
 function gamesV(){
  gmFonte();const p=P(me),r=gmRec(me),xp=gmXP(me),lv=Math.floor(xp/100)+1,sq=(((gmG().login||{})[me])||{seq:0}).seq;
  if(gm.v==='regras')return gPlayWrap(`<div class="gm-hud"><button class="gb alt sm" data-act="gmhome">‹ VOLTAR</button><span class="gm-ttl">JOGO DAS PALAVRAS</span><span></span></div>`,`<div class="gp gm-card gm-intro">${spr('book',6)}<h2 class="gh">PREPARE-SE</h2><ul class="gl-i"><li><span>O livro aparece na tela e você tem <b>${T_ESC/1000} s</b> para escrever o nome.</span></li><li><span>Não precisa tocar no campo nem em OK: ao escrever certo, a resposta é enviada <b>sozinha</b>.</span></li><li><span>Acertou: <b>+${XP_ACERTO} XP</b> por palavra. Errou: 0 XP.</span></li><li><span><b>Resposta rápida:</b> acertou em até <b>${T_RAP/1000} s</b>? Ganha <b>+${XP_RAP} XP</b> de bônus (no Sobrevivência, até <b>${T_RAP*2/1000} s</b>).</span></li><li><span><b>Sequência:</b> depois de <b>${SEQ_MIN} acertos seguidos</b>, cada acerto a partir do ${SEQ_MIN+1}º vale <b>+${XP_SEQ} XP</b> a mais. Errou, a sequência zera.</span></li><li><span>Não importa maiúscula, minúscula ou acento.</span></li><li><span><b>Sobrevivência:</b> aparece a referência completa (ex.: João 3:16) e você escreve <b>livro, capítulo e versículo</b>. Só vale quando os três estiverem certos: escrever só o livro não conta. Cada acerto vale <b>${PTS_SURV} PTS</b>.</span></li><li><span>O jogo só termina quando você tocar em <b>DESISTIR</b>. Tem música e sons de acerto e erro: use o botão de som durante a partida.</span></li></ul><button class="gb ${gm.surv?'on':'alt'}" data-act="gmsurv" role="switch" aria-checked="${gm.surv}">${gm.surv?'■':'□'} MODO SOBREVIVÊNCIA</button><button class="gb big" data-act="gmstart">INICIAR</button></div>`);
@@ -2216,7 +2320,7 @@ function gmResp(ok){
   if(XP_RAP>0&&dt<=(gm.surv?T_RAP*2:T_RAP)){pt+=XP_RAP;bn.push('RÁPIDO +'+XP_RAP);gj.rap++}
   const bs=XP_SEQ>0&&gj.seq>=SEQ_MIN;
   if(bs){pt+=XP_SEQ;bn.push('SEQUÊNCIA +'+XP_SEQ)}
-  gj.seq++;gj.max=Math.max(gj.max,gj.seq);gj.pts+=pt;gj.cer.push(nm);xpAdd(pt);
+  gj.seq++;gj.max=Math.max(gj.max,gj.seq);gj.pts+=pt;gj.cer.push(nm);xpAdd(pt);gmBook();
   GSND.ok(gj.seq-1,bn.some(x=>x[0]==='R'),bs);
  }else{
   gj.seq=0;gj.err.push(nm);GSND.bad();
@@ -2240,7 +2344,7 @@ Object.assign(act,{
  gmhome:()=>{GSND.stop();gm.v='home';render();scrollTo(0,0)},
  gmlock:()=>toast('Jogo indisponível'),
  gmsurv:()=>{gm.surv=!gm.surv;render()},
- gmstart:()=>{gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null,ph:'',seq:0,max:0,rap:0};render();gmLayout();GSND.start(gm.surv);gmNext()},
+ gmstart:()=>{GBK.cols=0;gm.v='jogo';gj={t:Date.now(),n:0,pts:0,cer:[],err:[],fila:[],l:null,cap:null,ph:'',seq:0,max:0,rap:0};render();gmLayout();GSND.start(gm.surv);gmNext()},
  gmsend:()=>{const i=$('gmi');if(i)i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))},
  gmmute:()=>{
   const m=GSND.toggle(),b=$('gmmu');
