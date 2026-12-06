@@ -1634,13 +1634,13 @@ const pa=d=>S.pedidos.find(p=>p.id==d.p).para.find(a=>a.who===d.w);
 <script>
 /* Ações dos botões e eventos globais */
 const act={
- crunlock:()=>{const p=prompt('Digite a sua senha do app para ver os acessos:');if(!p)return;cr.pw=p;crLoad()},
- crlock:()=>{cr={pw:'',ok:false,lista:[],form:false,show:{}};render()},
- crform:()=>{cr.form=!cr.form;render()},
- crver:d=>{cr.show[d.id]=!cr.show[d.id];render()},
- crcopy:async d=>{const x=cr.lista.find(y=>y.id==d.id);try{await navigator.clipboard.writeText(x.senha);toast('Senha copiada.')}catch(e){toast('Não consegui copiar.')}},
- crlink:d=>{const x=cr.lista.find(y=>y.id==d.id),u=safeUrl(x&&x.link);if(u)window.open(u,'_blank','noopener')},
- crsave:async()=>{try{await crApi({acao:'salvar',rede:$('cr-r').value,usuario:$('cr-u').value.trim(),senha_rede:$('cr-s').value,info:$('cr-i').value.trim(),link:$('cr-l').value.trim()});cr.form=false;toast('Acesso salvo.');await crLoad()}catch(e){toast(e.message)}},
+ crunlock:()=>{const p=prompt('Digite a sua senha do app para ver os acessos:');if(!p)return;crd.pw=p;crLoad()},
+ crlock:()=>{crd={pw:'',ok:false,lista:[],form:false,show:{}};render()},
+ crform:()=>{crd.form=!crd.form;render()},
+ crver:d=>{crd.show[d.id]=!crd.show[d.id];render()},
+ crcopy:async d=>{const x=crd.lista.find(y=>y.id==d.id);try{await navigator.clipboard.writeText(x.senha);toast('Senha copiada.')}catch(e){toast('Não consegui copiar.')}},
+ crlink:d=>{const x=crd.lista.find(y=>y.id==d.id),u=safeUrl(x&&x.link);if(u)window.open(u,'_blank','noopener')},
+ crsave:async()=>{try{await crApi({acao:'salvar',rede:$('cr-r').value,usuario:$('cr-u').value.trim(),senha_rede:$('cr-s').value,info:$('cr-i').value.trim(),link:$('cr-l').value.trim()});crd.form=false;toast('Acesso salvo.');await crLoad()}catch(e){toast(e.message)}},
  crdel:async d=>{if(!confirm('Apagar este acesso?'))return;try{await crApi({acao:'apagar',id:+d.id});await crLoad()}catch(e){toast(e.message)}},
  musab:d=>{musOpen=musOpen==d.e?null:d.e;render()},
  musave:d=>{const e=S.escalas.find(x=>x.id==d.e);if(!e||!musPode(e))return;const n=$('m-n').value.trim();if(!n)return toast('Informe o nome da música.');const l=$('m-l').value.trim();if(l&&!safeUrl(l))return toast('O link deve começar com http:// ou https://');e.mus={nome:n,cantor:$('m-c').value.trim(),link:l,obs:$('m-o').value.trim()};musOpen=null;save();render();toast('Música indicada.')},
@@ -2532,16 +2532,16 @@ function oficina(){
 const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
 
 /* ===== SENHAS DAS REDES (só líder, via Edge Function "credenciais") ===== */
-let cr={pw:'',ok:false,lista:[],form:false,show:{},busy:false};
-const crApi=async b=>{const r=await fetch(SB+'/functions/v1/credenciais',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBKEY,Authorization:'Bearer '+SBKEY},body:JSON.stringify({...b,quem:me,senha:cr.pw})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Erro '+r.status);return j};
+let crd={pw:'',ok:false,lista:[],form:false,show:{},busy:false};
+const crApi=async b=>{const r=await fetch(SB+'/functions/v1/credenciais',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBKEY,Authorization:'Bearer '+SBKEY},body:JSON.stringify({...b,quem:me,senha:crd.pw})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||'Erro '+r.status);return j};
 const REDES={instagram:'Instagram',youtube:'YouTube',facebook:'Facebook'};
 function crHTML(){
  if(!lider())return '';
- if(!cr.ok)return `<section class="card"><h2>Acessos das redes (só líderes)</h2><p class="mut">Guarde aqui usuário e senha das redes sociais. Fica cifrado no servidor e só líderes veem.</p><button class="btn" data-act="crunlock">${lu('lock',16)} DESBLOQUEAR</button></section>`;
- const f=cr.form?`<div class="item" style="flex-direction:column;align-items:stretch;gap:6px"><label for="cr-r">Rede</label><select id="cr-r">${Object.entries(REDES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label for="cr-u">Usuário</label><input id="cr-u" autocomplete="off"><label for="cr-s">Senha</label><input id="cr-s" type="password" autocomplete="new-password"><label for="cr-i">Informação (opcional)</label><input id="cr-i"><label for="cr-l">Link (opcional)</label><input id="cr-l" inputmode="url"><div class="row" style="gap:8px"><button class="btn" data-act="crsave">Salvar</button><button class="btn2" data-act="crform">Cancelar</button></div></div>`:`<button class="btn" data-act="crform">+ Adicionar acesso</button>`;
- return `<section class="card"><div class="row sp"><h2 style="margin:0">Acessos das redes</h2><button class="pill" data-act="crlock">Bloquear</button></div>${cr.lista.map(x=>`<div class="item" style="flex-direction:column;align-items:stretch;gap:4px"><b>${REDES[x.rede]||esc(x.rede)}</b><span>${esc(x.usuario)}</span><code>${cr.show[x.id]?esc(x.senha):'••••••••'}</code>${x.info?`<span class="mut">${esc(x.info)}</span>`:''}<div class="row wr" style="gap:8px"><button class="pill" data-act="crver" data-id="${x.id}">${cr.show[x.id]?'Ocultar':'Mostrar'}</button><button class="pill" data-act="crcopy" data-id="${x.id}">Copiar senha</button>${safeUrl(x.link)?`<button class="pill" data-act="crlink" data-id="${x.id}">Abrir link</button>`:''}<button class="pill danger" data-act="crdel" data-id="${x.id}">Apagar</button></div></div>`).join('')||'<p class="mut">Nenhum acesso cadastrado.</p>'}${f}</section>`;
+ if(!crd.ok)return `<section class="card"><h2>Acessos das redes (só líderes)</h2><p class="mut">Guarde aqui usuário e senha das redes sociais. Fica cifrado no servidor e só líderes veem.</p><button class="btn" data-act="crunlock">${lu('lock',16)} DESBLOQUEAR</button></section>`;
+ const f=crd.form?`<div class="item" style="flex-direction:column;align-items:stretch;gap:6px"><label for="cr-r">Rede</label><select id="cr-r">${Object.entries(REDES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label for="cr-u">Usuário</label><input id="cr-u" autocomplete="off"><label for="cr-s">Senha</label><input id="cr-s" type="password" autocomplete="new-password"><label for="cr-i">Informação (opcional)</label><input id="cr-i"><label for="cr-l">Link (opcional)</label><input id="cr-l" inputmode="url"><div class="row" style="gap:8px"><button class="btn" data-act="crsave">Salvar</button><button class="btn2" data-act="crform">Cancelar</button></div></div>`:`<button class="btn" data-act="crform">+ Adicionar acesso</button>`;
+ return `<section class="card"><div class="row sp"><h2 style="margin:0">Acessos das redes</h2><button class="pill" data-act="crlock">Bloquear</button></div>${crd.lista.map(x=>`<div class="item" style="flex-direction:column;align-items:stretch;gap:4px"><b>${REDES[x.rede]||esc(x.rede)}</b><span>${esc(x.usuario)}</span><code>${crd.show[x.id]?esc(x.senha):'••••••••'}</code>${x.info?`<span class="mut">${esc(x.info)}</span>`:''}<div class="row wr" style="gap:8px"><button class="pill" data-act="crver" data-id="${x.id}">${crd.show[x.id]?'Ocultar':'Mostrar'}</button><button class="pill" data-act="crcopy" data-id="${x.id}">Copiar senha</button>${safeUrl(x.link)?`<button class="pill" data-act="crlink" data-id="${x.id}">Abrir link</button>`:''}<button class="pill danger" data-act="crdel" data-id="${x.id}">Apagar</button></div></div>`).join('')||'<p class="mut">Nenhum acesso cadastrado.</p>'}${f}</section>`;
 }
-async function crLoad(){try{cr.lista=(await crApi({acao:'listar'})).lista;cr.ok=true}catch(e){cr.ok=false;cr.pw='';toast(e.message)}render()}
+async function crLoad(){try{crd.lista=(await crApi({acao:'listar'})).lista;crd.ok=true}catch(e){crd.ok=false;crd.pw='';toast(e.message)}render()}
 /* ===== MÚSICA NA ESCALA ===== */
 let musOpen=null;
 const musPode=e=>lider()||e.assign.some(a=>a.who===me);

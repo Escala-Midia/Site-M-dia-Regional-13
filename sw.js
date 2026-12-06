@@ -10,7 +10,7 @@
  *    Supabase e no armazenamento do navegador, que este arquivo não toca.
  * Para publicar uma versão nova: rode  python3 tools/versao.py <número>  (troca o número aqui e no index.html).
  */
-const VERSAO = '30';
+const VERSAO = '31';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const V = '?v=' + VERSAO;
