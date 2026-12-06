@@ -572,7 +572,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
    Celular e tablet continuam exatamente como antes.
    =================================================================== */
 @media (min-width:1024px){
- :root{--sbw:236px;--gut:clamp(24px,3vw,48px);--pgmax:1360px}
+ :root{--sbw:0px;--gut:clamp(24px,3vw,48px);--pgmax:1360px}
 
  /* ---------- trocar de pessoa / senha ---------- */
  body.lg main:has(>.lgw){max-width:1080px;min-height:100vh;display:grid;align-content:center;padding:32px var(--gut)}
@@ -588,6 +588,7 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
  .lgav{display:block;margin-bottom:14px}
  .lgp .lgf h1{margin:0 0 4px;font-size:26px}
 
+ @media (min-width:1024px){body:not(.lg) .tabs{display:none!important}}
  /* ---------- menu lateral ---------- */
  body:not(.lg):not(.gm-play) .tabs{left:0;right:auto;top:0;bottom:0;width:var(--sbw);max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;border:0;border-right:1px solid var(--bd);border-radius:0;box-shadow:none;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;overflow-y:auto}
  .tabs-b{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:2px 6px 18px;border-bottom:1px solid var(--bd)}
@@ -1616,6 +1617,8 @@ const pa=d=>S.pedidos.find(p=>p.id==d.p).para.find(a=>a.who===d.w);
 <script>
 /* Ações dos botões e eventos globais */
 const act={
+ lkopen:d=>{window.open(LK_ALL[+d.i].u,'_blank','noopener')},
+ lkcopy:async d=>{const u=LK_ALL[+d.i].u;try{await navigator.clipboard.writeText(u)}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('Link copiado.')},
  modo:d=>{readCfg();modo=d.m;err='';render()},
  sugauto:()=>{modo='auto';tab='agenda';menu=false;render();scrollTo(0,0)},
  cd:d=>{
@@ -2459,6 +2462,41 @@ Object.assign(act,{cfgsave:()=>{
    k = chave da tela · l = nome · v = função da tela · i = ícone (nome em LUCIDE)
    g = categoria (nav, ativ, lid ou perfil; sem g vai para "Navegação")
    show = quem pode ver · hide = não mostrar no menu */
+
+/* ===== OFICINA DA MÍDIA (em breve) e LINKS ===== */
+const LINKS=[
+ {c:'Instagram — Regional',t:'ig',l:[['ADBRAS Piracicaba Caruaru','https://www.instagram.com/adbraspiracicabacaruaru/']]},
+ {c:'Instagram — Congregações',t:'ig',l:[
+  ['ADMP São José da Escócia','https://www.instagram.com/admpsjdaescocia/'],
+  ['ADMP São Francisco','https://www.instagram.com/admp.saofrancisco/'],
+  ['ADMP Vila Peladas','https://www.instagram.com/admp.vilapeladas/'],
+  ['Vila Igrejinha','https://www.instagram.com/vila.igrejinhaadbras/'],
+  ['ADMP Vila do Aeroporto','https://www.instagram.com/admp.viladoaeroporto/'],
+  ['ADMP Petrópolis','https://www.instagram.com/admp.petropolis/'],
+  ['ADMP Pesqueira Centenário','https://www.instagram.com/admp.pesqueiracentenario/'],
+  ['ADMP Riacho Doce','https://www.instagram.com/admp.riachodoce/'],
+  ['ADMP Sanharó','https://www.instagram.com/admp.sanharo/'],
+  ['ADMP Cachoeirinha Centro','https://www.instagram.com/admp.cachoeirinhacentro/'],
+  ['ADMP Cachoeirinha Noemia','https://www.instagram.com/admp.cachoeirinhanoemia/'],
+  ['ADMP José Liberato','https://www.instagram.com/admp.joseliberato/'],
+  ['ADMP José Carlos de Oliveira','https://www.instagram.com/admp.josecarlosoliv/']]},
+ {c:'Álbuns de fotos',t:'ft',l:[['Álbum de fotos da igreja','https://photos.app.goo.gl/DcSBhNesNE8weokJ9'],['Congresso UMADP 2026','https://photos.app.goo.gl/QrMfaZ3DdxjT8nzX8']]},
+ {c:'Localização',t:'mp',l:[['ADBRAS Piracicaba Caruaru — Google Maps','https://www.google.com/maps/search/?api=1&query=ADBRAS%20Piracicaba%20Caruaru%20Regional%2013%20Rua%20da%20Prosperidade%20Salgado%20Caruaru']]}];
+const LK_ALL=LINKS.flatMap(g=>g.l.map(x=>({n:x[0],u:x[1],t:g.t})));
+function oficina(){
+ return `<h1>Oficina da Mídia</h1><section class="card" style="text-align:center;padding:36px 22px">
+ <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--card2);display:grid;place-items:center;color:var(--ac)">${lu('graduation-cap',32)}</div>
+ <h2 style="margin:0 0 10px">Oficina da Mídia</h2>
+ <p style="font-style:italic;max-width:34ch;margin:0 auto 18px;line-height:1.5">“Estamos preparando um espaço de aprendizado para desenvolver ainda mais as habilidades da nossa equipe.”</p>
+ <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><span class="tag">Em desenvolvimento</span><span class="tag">Disponível em breve</span></div></section>`;
+}
+function linksV(){
+ const lb={ig:'ABRIR INSTAGRAM',ft:'ABRIR NO GOOGLE FOTOS',mp:'ABRIR NO GOOGLE MAPS'},ic={ig:'link',ft:'link',mp:'link'};
+ let i=0;
+ return `<h1>Links</h1>`+LINKS.map(g=>`<section class="card"><h2>${esc(g.c)}</h2>`+g.l.map(()=>{const x=LK_ALL[i],k=i++;
+  return `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px"><div class="row" style="gap:8px;align-items:center">${lu(ic[x.t],18)}<b style="flex:1">${esc(x.n)}</b></div>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="lkopen" data-i="${k}">${lb[x.t]}</button><button class="btn2" data-act="lkcopy" data-i="${k}">${lu('copy',16)} COPIAR LINK</button></div></div>`}).join('')+`</section>`).join('');
+}
 const GROUPS=[
  {k:'nav',l:'Navegação'},
  {k:'ativ',l:'Minha atividade'},
@@ -2474,6 +2512,8 @@ const SECTIONS=[
  {k:'chat',l:'Chat',v:chat,i:'messages-square',g:'nav'},
  {k:'games',l:'Games',v:gamesV,i:'gamepad',g:'nav'},
  {k:'xp',l:'XP',v:xpV,i:'xp',g:'nav'},
+ {k:'links',l:'Links',v:linksV,i:'link',g:'nav'},
+ {k:'oficina',l:'Oficina da Mídia',v:oficina,i:'graduation-cap',g:'nav'},
  {k:'metricas',l:'Minhas métricas',v:metricas,i:'chart',g:'ativ'},
  {k:'disponibilidade',l:'Disponibilidade',v:disponibilidade,i:'calendar-check',g:'ativ'},
  {k:'notificacoes',l:'Notificações',v:notificacoes,i:'bell',g:'ativ'},
@@ -2486,6 +2526,9 @@ const SECTIONS=[
 
 /* Ícones no estilo Lucide (traço 2, cantos arredondados) */
 const LUCIDE={
+ 'graduation-cap':'<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+ 'link':'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+ 'copy':'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
  'house':'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
  'calendar-days':'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
  'calendar-range':'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>',
