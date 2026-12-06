@@ -784,6 +784,21 @@ body.gm-play main{padding-bottom:10px;max-width:1100px}
 .cxtl.h .cxt{display:flex;align-items:stretch;overflow-x:auto;gap:0;padding-bottom:6px}.cxtl.h .cxb{min-width:150px}.cxtl.h .cxl{width:16px;height:2px;margin:auto 0;flex:none}
 .cxf{margin-top:12px;padding:14px;border-radius:14px;background:#1a1208;border:2px solid}.cxf.ok{border-color:#6fae6b}.cxf.no{border-color:#c46a5a}.cxf p{margin:6px 0 10px}
 @media(min-width:900px){.cxtl{grid-template-columns:1fr 1fr}.cxc,.cxq{max-width:820px;margin-left:auto;margin-right:auto}}
+/* CRONIX: ícones em medalhão, cronômetro, barra de tempo e estados de acerto/erro */
+.cxlg{display:flex;justify-content:center;margin-bottom:4px}.cxlg .spr{filter:drop-shadow(0 4px 0 #000a)}
+.cx.jg .cxh{margin-bottom:6px}.cx.jg .cxh h1{font-size:clamp(26px,7vw,40px)}.cx.jg .cxh p,.cx.jg .cxo{display:none}
+.cxpc{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}.cxpc .cxbt{grid-column:1/-1}.cxpc h2,.cxpc p{margin:0}.cxpc p{font-size:15px;line-height:1.2}
+.cxic{display:grid;place-items:center;padding:6px;border-radius:12px;background:#1a1208;border:2px solid #b08a3c;box-shadow:inset 0 0 0 2px #7a5a2b}
+.cxchip{display:inline-flex;align-items:center;gap:6px;color:#f3d78a;font:700 17px Georgia,serif}
+.cxbar{height:10px;border-radius:99px;background:#1a1208;border:1px solid #c9a24a88;overflow:hidden;margin:8px 0 2px}
+.cxbar i{display:block;height:100%;width:0;background:linear-gradient(#e6c068,#b08a3c)}.cxbar.lo i{background:linear-gradient(#e08a7a,#b4503e)}
+.cxqi{display:flex;align-items:center;gap:10px;margin-bottom:8px}.cxqi h2{margin:0;font-variant:normal;font-size:21px;line-height:1.25}
+.cxo2{display:flex;gap:10px;align-items:center}.cxo2 b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#7a5a2b;color:#f3d78a}
+.cxo2.ok,.cxs.ok{background:#dcefc6;border:2px solid #4f8f4a}.cxo2.no,.cxs.no{background:#f4d3c8;border:2px solid #b4503e}
+.cxo2.dim,.cxs.dim{opacity:.55}.cxs.ok,.cxs.no{border-style:solid}
+.cxf .cxp{width:100%;margin-top:4px}.cxf .cxr{color:#f3d78a;font-style:italic}
+.cxsum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.cxsum div{background:#fff8e1;border:1.5px solid #a8823a;border-radius:10px;padding:8px}.cxsum b{display:block;font-size:24px}.cxsum span{font-size:14px;color:#7a5a2b}
+.cxfimi{display:flex;justify-content:center;margin-bottom:6px}
 </style>
 <style>.nxb{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;display:flex;gap:12px;align-items:center;width:min(92vw,420px);padding:12px 16px;border-radius:18px;background:#1b1630;color:#fff;border:1px solid #ffffff2a;box-shadow:0 10px 30px #000a;animation:nxd .35s ease-out both}.nxb b{display:block;font-size:15px}.nxb span:not(.nxi){font-size:13px;opacity:.85}.nxi{color:#f0c24b;display:grid}.nxb.out{animation:nxu .35s ease-in both}@keyframes nxd{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}@keyframes nxu{from{transform:translate(-50%,0)}to{transform:translate(-50%,-140%)}}@media(prefers-reduced-motion:reduce){.nxb,.nxb.out{animation-duration:.01s}}</style>
 </head>
@@ -1647,10 +1662,16 @@ const act={
  musave:d=>{const e=S.escalas.find(x=>x.id==d.e);if(!e||!musPode(e))return;const n=$('m-n').value.trim();if(!n)return toast('Informe o nome da música.');const l=$('m-l').value.trim();if(l&&!safeUrl(l))return toast('O link deve começar com http:// ou https://');e.mus={nome:n,cantor:$('m-c').value.trim(),link:l,obs:$('m-o').value.trim()};musOpen=null;save();render();toast('Música indicada.')},
  musdel:d=>{const e=S.escalas.find(x=>x.id==d.e);if(!e||!musPode(e)||!confirm('Remover a música?'))return;delete e.mus;musOpen=null;save();render()},
  cxdif:d=>{cx.dif=+d.d;render()},
- cxhome:()=>{clearInterval(cx.tm);cx.v='home';render()},
- cxgo:async d=>{try{const j=await cxApi({acao:'sessao',periodo:d.p,dificuldade:cx.dif});if(!j.itens.length)return toast('Sem perguntas nessa dificuldade.');Object.assign(cx,{v:'jogo',p:d.p,modo:d.m,itens:j.itens,i:0,r:null,pts:0,ac:0});render();cxTimer()}catch(e){toast(e.message)}},
- cxr:async d=>{if(cx.r)return;clearInterval(cx.tm);const q=cx.itens[cx.i];cx.r={correta:false,xp:0,certa:'…'};try{const r=await cxApi({acao:'responder',id:q.id,escolha:q.tipo==='quiz'?+d.e:d.e});cx.r=r;if(r.correta)cx.ac++;cx.pts+=r.xp||0;if(r.xp){cxT=0;cxTick()}}catch(e){cx.r=null;toast(e.message);return}render()},
- cxnext:()=>{cx.i++;cx.r=null;if(cx.i>=cx.itens.length)cx.v='fim';render();cxTimer()},
+ cxhome:()=>{clearInterval(cx.tm);cx.v='home';render();scrollTo(0,0)},
+ cxgo:d=>{const it=cxSessao(d.p,cx.dif);if(!it.length)return toast('Sem desafios nesse período.');Object.assign(cx,{v:'jogo',p:d.p,modo:d.m,itens:it,i:0,r:null,pts:0,ac:0,t0:Date.now(),tt:null,bw:null,total:0});render();scrollTo(0,0);cxTimer()},
+ cxr:d=>{if(cx.r||cx.v!=='jogo')return;clearInterval(cx.tm);const q=cx.itens[cx.i],esc_=d.e==='-1'||d.e===-1,e=q.tipo==='quiz'?(esc_?-1:+d.e):d.e;
+  const ok=q.tipo==='quiz'?(e>=0&&q.opcoes[e]===q.certa):e===q.certa,sv=cxSv();let xp=0;
+  if(ok&&!sv.ok[q.id]){sv.ok[q.id]=1;xp=CXXP[q.dif]||5;xpAdd(xp);save();nxCheck()}
+  cx.r={correta:ok,xp,esc:e,tempo:esc_,certa:q.tipo==='quiz'?q.certa:'Sequência '+q.certa,explicacao:q.exp};
+  if(ok)cx.ac++;cx.pts+=xp;
+  try{if(ok)GSND.ok(0,false,0);else GSND.bad()}catch(_){}
+  render()},
+ cxnext:()=>{cx.i++;cx.r=null;cx.tt=null;cx.bw=null;if(cx.i>=cx.itens.length){cx.v='fim';cx.total=(Date.now()-cx.t0)/1000;clearInterval(cx.tm)}render();scrollTo(0,0);cxTimer()},
  lkopen:d=>{window.open(LK_ALL[+d.i].u,'_blank','noopener')},
  lkcopy:async d=>{const u=LK_ALL[+d.i].u;try{await navigator.clipboard.writeText(u)}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('Link copiado.')},
  modo:d=>{readCfg();modo=d.m;err='';render()},
@@ -2265,6 +2286,31 @@ const GART={"spr":{"crown":{"w":19,"h":14,"p":[["#2a1a05","M9 0h1v1h-1zM8 1h1v1h
 const svgOf=(o,px)=>`<svg class="spr" viewBox="0 0 ${o.w} ${o.h}" width="${o.w*px}" height="${o.h*px}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${o.p.map(([c,d])=>`<path fill="${c}" d="${d}"/>`).join('')}</svg>`;
 const spr=(n,px=3)=>svgOf(GART.spr[n],px);
 const sprUri=o=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${o.w} ${o.h}" width="${o.w}" height="${o.h}" shape-rendering="crispEdges">${o.p.map(([c,d])=>`<path fill="${c}" d="${d}"/>`).join('')}</svg>`);
+/* ---- Sprites pixel do CRONIX (mesmo formato e paleta do GART) ---- */
+function pxg(w,h,f,ol){const g=Array.from({length:h},()=>Array(w).fill(null)),s=(x,y,c)=>{if(x>=0&&y>=0&&x<w&&y<h)g[y][x]=c},r=(x,y,a,b,c)=>{for(let i=0;i<b;i++)for(let j=0;j<a;j++)s(x+j,y+i,c)};f(s,r);
+ if(ol){const o=g.map(l=>l.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!g[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[y+b]&&g[y+b][x+a]))o[y][x]=ol;for(let y=0;y<h;y++)for(let x=0;x<w;x++)g[y][x]=o[y][x]}
+ const m={};g.forEach((l,y)=>l.forEach((c,x)=>{if(c)(m[c]=m[c]||[]).push(`M${x} ${y}h1v1h-1z`)}));return{w,h,p:Object.entries(m).map(([c,d])=>[c,d.join('')])}}
+Object.assign(GART.spr,{
+ cronometro:pxg(16,16,(s,r)=>{const B='#f0c24b',D='#b8801a',F='#f6e7b4',T='#14173d',R='#e0364a';
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const d=Math.hypot(x-7.5,y-9);if(d<=5.6)s(x,y,d<=4.2?F:((x-7.5)+(y-9)>2?D:B))}
+  r(7,2,2,2,B);r(6,1,4,1,B);s(11,4,B);s(12,4,B);s(12,3,B);s(13,3,B);
+  [[7,5],[8,5],[7,13],[8,13],[4,8],[4,9],[11,8],[11,9]].forEach(([x,y])=>s(x,y,T));
+  [[7,9],[8,9],[8,8],[9,7],[10,6]].forEach(([x,y])=>s(x,y,R))},'#0b0720'),
+ arca:pxg(16,16,(s,r)=>{r(12,1,2,2,'#ffd23f');r(4,3,8,1,'#8a4f1f');r(2,4,12,1,'#8a4f1f');r(3,5,10,3,'#e0b070');r(3,6,10,1,'#c98a45');r(10,5,2,2,'#14173d');r(5,5,1,2,'#14173d');
+  r(1,8,14,1,'#c98a45');r(2,9,12,2,'#a8642a');r(3,11,10,1,'#8a4f1f');r(5,12,6,1,'#6e3c14');
+  r(0,13,16,1,'#4aa3ff');[1,5,9,13].forEach(x=>r(x,13,2,1,'#9ad0ff'))},'#0b0720'),
+ tabuas:pxg(16,16,(s,r)=>{const S='#d7d9ee',D='#8f93b8';
+  r(1,3,7,11,S);r(2,2,5,1,S);r(9,3,6,11,S);r(10,2,4,1,S);r(1,13,7,1,D);r(9,13,6,1,D);r(7,3,1,10,D);r(14,3,1,10,D);
+  [5,7,9].forEach(y=>{r(3,y,3,1,D);r(11,y,2,1,D)});r(3,11,2,1,D);r(11,11,2,1,D)},'#0b0720'),
+ cruz:pxg(16,16,(s,r)=>{const W='#c98a45',H='#f0c37a',K='#8a4f1f';
+  r(6,1,4,14,W);r(2,4,12,4,W);r(6,1,1,14,H);r(2,4,12,1,H);r(9,1,1,14,K);r(2,7,12,1,K)},'#0b0720'),
+ pergaminho:pxg(16,16,(s,r)=>{r(3,3,10,10,'#f6e7b4');r(2,2,12,2,'#e0c27a');r(2,12,12,2,'#e0c27a');r(2,3,12,1,'#b8801a');r(2,13,12,1,'#b8801a');
+  r(5,6,6,1,'#8a6a2a');r(5,8,6,1,'#8a6a2a');r(5,10,4,1,'#8a6a2a');s(11,10,'#e0364a')},'#0b0720'),
+ interrogacao:pxg(16,16,(s,r)=>{r(1,1,14,14,'#6d55e0');r(1,1,14,2,'#8a76f0');r(1,13,14,2,'#5b2ea6');
+  ['.XXX.','X...X','....X','...X.','..X..','.....','..X..'].forEach((l,j)=>[...l].forEach((c,i)=>{if(c==='X'){s(6+i,4+j,'#2a1a05');s(5+i,3+j,'#f0c24b')}}))},'#0b0720'),
+ ordem:pxg(16,16,(s,r)=>{r(1,1,14,14,'#6d55e0');r(1,1,14,2,'#8a76f0');r(1,13,14,2,'#5b2ea6');
+  r(3,10,3,3,'#f0c24b');r(7,7,3,6,'#f0c24b');r(11,4,3,9,'#f0c24b');r(3,10,3,1,'#fff3a6');r(7,7,3,1,'#fff3a6');r(11,4,3,1,'#fff3a6')},'#0b0720')
+});
 (function(){const r=document.documentElement.style;r.setProperty('--g-castle',`url("${sprUri(GART.castle)}")`);r.setProperty('--g-stars',`url("${sprUri(GART.stars)}")`)})();
 const gDia=(d,k)=>ld(new Date(new Date(d+'T12:00').getTime()+k*864e5));
 function gSemana(){const t=hoje(),off=(new Date(t+'T12:00').getDay()+6)%7,ini=gDia(t,-off);return Array.from({length:7},(_,k)=>gDia(ini,k))}
@@ -2356,7 +2402,7 @@ function gamesV(){
  <div class="gm-o4"><aside class="gp gm-player" aria-label="Painel do jogador"><div class="gm-av">${crown?`<span class="gm-crown" role="img" aria-label="Primeiro lugar do ranking">${spr('crown',4)}</span>`:''}${av(p,88)}</div><div class="gm-pn">${esc(p.nome)}</div><div class="gm-lv">NV ${lv}</div>${gXpBar(xp)}<div class="gm-xt"><b>${xp}</b> XP total · faltam <b>${100-xp%100}</b> p/ o nível ${lv+1}</div>
  <div class="gm-stats"><div><b>${r.pts}</b><span>Pontuação máxima</span></div><div><b>${r.cer}</b><span>Máx. de certas</span></div><div><b>${r.err}</b><span>Máx. de erradas</span></div><div><b>${gmFmt(r.tempo)}</b><span>Tempo total</span></div><div><b>${(r.cerT+r.errT)?gmPct(r.cerT,r.errT)+'%':'—'}</b><span>Aproveitamento</span></div></div><button class="gb" data-act="go" data-t="xp">MEU XP</button></aside></div></div>
  <section class="gm-o3" aria-labelledby="gh1"><h2 class="gh" id="gh1">ESCOLHA SEU JOGO</h2><article class="gm-hero ok" aria-label="Jogo das Palavras"><div class="gm-ha"><div class="gm-ray"></div><span class="gm-s1">${spr('star',3)}</span><span class="gm-s2">${spr('star',2)}</span><span class="gm-bk">${spr('book',9)}</span><div class="gm-ht"><b>JOGO DAS</b><b>PALAVRAS</b></div></div><div class="gm-hb"><p>Leia o nome do livro da Bíblia e digite antes que o tempo acabe. Quantas palavras você consegue?</p><button class="gb big" data-act="gmregras">${r.tempo?'JOGAR DE NOVO':'JOGAR AGORA'}</button></div></article>
- <div class="gm-strip" role="group" aria-label="Escolher jogo"><button class="gm-th on" data-act="gmregras" aria-pressed="true" aria-label="Jogo das Palavras">${spr('book',4)}<span>PALAVRAS</span></button><button class="gm-th" data-act="go" data-t="cronix" aria-label="CRONIX">${spr('book',4)}<span>CRONIX</span></button><button class="gm-th lk" data-act="gmlock" aria-label="Jogo 3, bloqueado">${spr('lock',4)}</button></div></section></div></div></div>`;
+ <div class="gm-strip" role="group" aria-label="Escolher jogo"><button class="gm-th on" data-act="gmregras" aria-pressed="true" aria-label="Jogo das Palavras">${spr('book',4)}<span>PALAVRAS</span></button><button class="gm-th" data-act="go" data-t="cronix" aria-label="CRONIX">${spr('cronometro',4)}<span>CRONIX</span></button><button class="gm-th lk" data-act="gmlock" aria-label="Jogo 3, bloqueado">${spr('lock',4)}</button></div></section></div></div></div>`;
 }
 function gmPaint(h){const g=$('gm');if(g)g.innerHTML=h}
 function gmLayout(){gmPaint(`<div class="gm-top"><button class="gb alt sm gm-bkt" id="gmbt" type="button" data-act="gmbk" aria-label="${GBKON()?'Desligar livros caindo':'Ligar livros caindo'}" aria-pressed="${GBKON()}">${gmBkIco()}</button><div class="gm-num" id="gmn"></div><span class="gm-bkc" id="gmbc" hidden></span><span class="gm-mode" id="gmm" hidden></span><button class="gb alt sm gm-mute" id="gmmu" type="button" data-act="gmmute" aria-label="${GSND.muted()?'Ligar som':'Desligar som'}" aria-pressed="${!GSND.muted()}">${gmMuteIco()}</button></div><div class="gm-ph" id="gmh"></div><div class="gm-word" id="gmw"></div><div class="gm-tm"><div class="gm-zt" style="flex:1"></div><i id="gmb"></i></div><div class="gm-sec" id="gms"></div><div class="gm-sq" id="gmq"></div><input id="gmi" class="gm-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="${gm.surv?'Digite livro, capítulo e versículo':'Digite a resposta'}" placeholder="${gm.surv?'ex.: João 3:16':'digite aqui'}">`);const i=$('gmi');if(i)i.focus()}
@@ -2569,28 +2615,131 @@ function nxCheck(){
  if(ch)save();
 }
 const NXI={login:'flame',nivel:'trophy',rank:'trophy',conquista:'star'};
-/* ===== CRONIX ===== */
-let cx={v:'home',per:null,dif:1,modo:'padrao',p:null,itens:[],i:0,r:null,pts:0,ac:0,tm:null,fim:0},cxT=0;
-const CXN=['Fácil','Médio','Difícil','Avançado'];
-async function cxApi(b){const r=await fetch(SB+'/functions/v1/cronix',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBKEY,Authorization:'Bearer '+SBKEY},body:JSON.stringify({...b,quem:me})});const j=await r.json().catch(()=>({}));if(r.status===404)throw new Error('O servidor do CRONIX ainda não foi publicado no Supabase (função "cronix").');if(!r.ok)throw new Error(j.erro||'Erro '+r.status);return j}
-function cxTick(){if(Date.now()-cxT<30000)return;cxT=Date.now();cxApi({acao:'placar'}).then(j=>{const a=JSON.stringify(CRX);CRX=j.placar||{};const nv=!cxLoaded;cxLoaded=true;if(nv||a!==JSON.stringify(CRX)){nxCheck();if(!document.querySelector('.ov')&&cx.v!=='jogo')renderKeep()}}).catch(()=>{cxLoaded=true})}
-function cxBox(e,k,modo){const hard=modo==='hard';return `<div class="cxb"><span class="cxa">${hard?'?':esc(e.a||'')}</span><b>${esc(e.t)}</b>${hard?'':`<i>${esc(e.d||'')}</i>`}</div>`+(k?'<div class="cxl"></div>':'')}
-function cxSeq(L,letra){const n=L.length;return `<button class="cxs ${cx.modo==='visual'?'h':''}" data-act="cxr" data-e="${letra}" ${cx.r?'disabled':''}><span class="cxsl">Sequência ${letra}</span><span class="cxt">${L.map((e,i)=>cxBox(e,i<n-1,cx.modo)).join('')}</span></button>`}
-function cronixV(){
- const w=c=>`<div class="cx">${cx.v==='home'?'<button class="cxp sm" data-act="go" data-t="games">‹ JOGOS</button>':''}<div class="cxh"><h1>CRONIX</h1><div class="cxo">❦</div><p>a linha do tempo que você constrói</p></div>${c}</div>`;
- if(cx.v==='home'){
-  if(!cx.per){cxApi({acao:'periodos'}).then(j=>{cx.per=j.periodos;render()}).catch(e=>{cx.per=[];cx.err=e.message;render()});return w('<p class="cxm">Carregando…</p>')}
-  const dif=`<div class="cxd" role="group" aria-label="Dificuldade">${CXN.map((n,i)=>`<button class="${cx.dif===i+1?'on':''}" data-act="cxdif" data-d="${i+1}">${n}</button>`).join('')}</div>`;
-  return w(dif+(cx.per.map(p=>`<div class="cxc"><h2>${esc(p.nome)}</h2><p>${esc(p.descricao||'')} · ${p.qtd} acontecimentos</p><div class="cxbt"><button class="cxp" data-act="cxgo" data-p="${p.id}" data-m="padrao">PADRÃO</button><button class="cxp hm" data-act="cxgo" data-p="${p.id}" data-m="hard">HARD MEMORY</button><button class="cxp vs" data-act="cxgo" data-p="${p.id}" data-m="visual">VISUAL</button></div></div>`).join('')||`<p class="cxm">${esc(cx.err||'Nenhum período cadastrado.')}</p>`));
- }
- if(cx.v==='fim')return w(`<div class="cxc" style="text-align:center"><h2>Rodada concluída</h2><p>${cx.ac} acerto(s) · <b>+${cx.pts} XP</b></p><button class="cxp" data-act="cxhome">VOLTAR AO INÍCIO</button></div>`);
- const q=cx.itens[cx.i];if(!q){cx.v='fim';return cronixV()}
- const rs=cx.r,fb=rs?`<div class="cxf ${rs.correta?'ok':'no'}"><b>${rs.correta?'Correto! '+(rs.xp?'+'+rs.xp+' XP':'(sem XP: já respondida hoje)'):'Não foi dessa vez. Certa: '+esc(rs.certa)}</b>${rs.explicacao?`<p>${esc(rs.explicacao)}</p>`:''}<button class="cxp" data-act="cxnext">${cx.i+1<cx.itens.length?'PRÓXIMA':'FINALIZAR'}</button></div>`:'';
- const top=`<div class="cxtop"><button class="cxp sm" data-act="cxhome">‹ SAIR</button><span>${cx.i+1}/${cx.itens.length}</span><span id="cxt">${cx.modo==='hard'&&!rs?'15 s':''}</span></div>`;
- if(q.tipo==='quiz')return w(top+`<div class="cxq"><h2>${esc(q.pergunta)}</h2>${q.opcoes.map((o,i)=>`<button class="cxo2" data-act="cxr" data-e="${i}" ${rs?'disabled':''}>${'AB'[i]}) ${esc(o)}</button>`).join('')}</div>${fb}`);
- return w(top+`<div class="cxq"><h2>${esc(q.pergunta)}</h2><p class="cxm">Qual sequência está em ordem cronológica?</p><div class="cxtl ${cx.modo==='visual'?'h':''}">${cxSeq(q.seqs.A,'A')}${cxSeq(q.seqs.B,'B')}</div></div>${fb}`);
+/* ===== CRONIX: jogo da linha do tempo da Bíblia =====
+   Roda inteiro dentro do app (perguntas abaixo, XP gravado junto com o resto do jogo): não depende de servidor. */
+let cx={v:'home',dif:1,modo:'padrao',p:null,itens:[],i:0,r:null,pts:0,ac:0,tm:null,fim:0,ini:0,t0:0,tt:null,bw:null,total:0},cxT=0;
+const CXN=['Fácil','Médio','Difícil','Avançado'],CXXP=[0,10,10,10,10],CXRODADA=8,CXSEG=15;
+const CXP=[
+ {id:'genesis',nome:'Gênesis e Patriarcas',desc:'Da Criação à família de Jacó',ic:'arca'},
+ {id:'exodo',nome:'Êxodo e Conquista',desc:'Da escravidão no Egito à Terra Prometida',ic:'tabuas'},
+ {id:'reis',nome:'Juízes e Reis',desc:'De Gideão a Salomão',ic:'crown'},
+ {id:'profetas',nome:'Profetas e Exílio',desc:'Da voz dos profetas ao retorno a Jerusalém',ic:'pergaminho'},
+ {id:'jesus',nome:'A Vida de Jesus',desc:'Do nascimento em Belém à cruz',ic:'cruz'},
+ {id:'igreja',nome:'Igreja Primitiva',desc:'De Pentecostes às viagens de Paulo',ic:'flame'}];
+/* quiz: [pergunta, certa, 'errada1|errada2|errada3', explicação, dificuldade 1-4]
+   ordem: [título, dificuldade, explicação, ['Título~Descrição~Época' na ordem CORRETA]] */
+const CXQ={
+genesis:{q:[
+ ['Quem construiu a arca?','Noé','Moisés|Abraão|Davi','Noé obedeceu a Deus e construiu a arca antes do dilúvio (Gn 6).',1],
+ ['Quem foram os primeiros seres humanos criados por Deus?','Adão e Eva','Caim e Abel|Sem e Cam|Abraão e Sara','Deus criou o homem e a mulher e os colocou no Éden (Gn 1–2).',1],
+ ['Quem foi vendido pelos irmãos e chegou a governador do Egito?','José','Benjamim|Judá|Rúben','José foi vendido pelos irmãos e depois governou o Egito (Gn 37–41).',1],
+ ['Qual patriarca recebeu o nome de Israel?','Jacó','Isaque|Esaú|Abraão','Jacó lutou com o anjo e foi chamado Israel (Gn 32).',2],
+ ['Qual foi o sinal da aliança de Deus depois do dilúvio?','O arco-íris','Uma estrela|Uma pomba|Uma coluna de fogo','Deus pôs o arco nas nuvens como sinal de que não destruiria a terra outra vez (Gn 9).',2],
+ ['De qual cidade Abraão saiu para ir a Canaã?','Ur dos caldeus','Nínive|Belém|Jericó','Deus chamou Abraão em Ur dos caldeus (Gn 11–12).',3],
+ ['Quantos filhos homens teve Jacó, que deram origem às tribos de Israel?','Doze','Sete|Dez|Treze','Os doze filhos de Jacó formaram as doze tribos (Gn 35).',3],
+ ['O que José previu ao interpretar o sonho do faraó?','Sete anos de fartura e sete de fome','Uma guerra contra o Egito|Uma enchente do Nilo|A morte do faraó','As vacas e as espigas mostravam sete anos bons e sete anos de fome (Gn 41).',4]],
+ o:[['Do jardim à torre',2,'Sequência: Criação, queda, dilúvio e Babel.',['Criação~Deus cria o mundo e o homem.~Início','A queda~Adão e Eva desobedecem no Éden.~Éden','O dilúvio~Noé e a arca.~Noé','Torre de Babel~As línguas são confundidas.~Pós-dilúvio']],
+    ['A família dos patriarcas',3,'Abraão, Isaque, Jacó e depois José.',['Chamado de Abraão~Deus promete uma grande nação.~Abraão','Nascimento de Isaque~O filho da promessa.~Isaque','Jacó vira Israel~A luta com o anjo.~Jacó','José governa o Egito~Do poço ao palácio.~José']]]},
+exodo:{q:[
+ ['Quem liderou Israel na saída do Egito?','Moisés','Josué|Arão|Calebe','Moisés foi o líder do Êxodo (Êx 3–14).',1],
+ ['Qual mar se abriu para o povo passar?','Mar Vermelho','Mar Morto|Mar da Galileia|Mar Mediterrâneo','Deus abriu o mar Vermelho e Israel passou a pé enxuto (Êx 14).',1],
+ ['Em qual monte Moisés recebeu os Dez Mandamentos?','Monte Sinai','Monte Carmelo|Monte das Oliveiras|Monte Sião','A Lei foi dada no monte Sinai (Êx 19–20).',1],
+ ['Quem conduziu Israel na travessia do Jordão?','Josué','Calebe|Arão|Samuel','Josué sucedeu Moisés e entrou em Canaã (Js 3).',2],
+ ['Qual cidade caiu depois de os israelitas darem voltas ao redor dela?','Jericó','Ai|Gibeom|Hebrom','Os muros de Jericó caíram ao som das trombetas (Js 6).',2],
+ ['Por quantos anos Israel andou pelo deserto?','Quarenta','Doze|Setenta|Quatrocentos','Foram quarenta anos até a nova geração entrar na terra (Nm 14).',3],
+ ['Quem era o irmão de Moisés que o ajudou a falar diante do faraó?','Arão','Hur|Calebe|Josué','Arão foi o porta-voz de Moisés (Êx 4 e 7).',3],
+ ['Quais espias confiaram em Deus e trouxeram um relatório fiel sobre Canaã?','Josué e Calebe','Arão e Hur|Moisés e Arão|Calebe e Hur','Só Josué e Calebe disseram que Israel poderia conquistar a terra (Nm 13–14).',4]],
+ o:[['Do Egito a Canaã',2,'Sequência: pragas, mar Vermelho, Sinai e Jordão.',['As dez pragas~Deus fere o Egito.~Egito','Travessia do mar Vermelho~O mar se abre.~Êxodo','A Lei no Sinai~Os Dez Mandamentos.~Deserto','Travessia do Jordão~Josué entra em Canaã.~Conquista']],
+    ['Do chamado à liberdade',3,'Sarça, Páscoa, mar Vermelho e maná.',['A sarça ardente~Deus chama Moisés.~Midiã','A Páscoa~O sangue nas portas e a saída.~Egito','Mar Vermelho~Israel atravessa o mar.~Êxodo','O maná~Pão do céu no deserto.~Deserto']]]},
+reis:{q:[
+ ['Quem derrotou o gigante Golias?','Davi','Saul|Sansão|Jônatas','Davi venceu Golias com uma funda e uma pedra (1Sm 17).',1],
+ ['Quem foi o primeiro rei de Israel?','Saul','Davi|Salomão|Samuel','Saul foi ungido por Samuel como primeiro rei (1Sm 10).',1],
+ ['Qual rei construiu o Templo em Jerusalém?','Salomão','Davi|Ezequias|Josias','Salomão edificou o Templo (1Rs 6).',1],
+ ['Qual juiz tinha força extraordinária ligada ao seu cabelo?','Sansão','Gideão|Baraque|Jefté','Sansão era nazireu e sua força vinha do Senhor (Jz 13–16).',2],
+ ['Quem ungiu Davi como rei?','Samuel','Natã|Elias|Eli','Samuel ungiu Davi em Belém (1Sm 16).',2],
+ ['Qual juiz venceu os midianitas com apenas 300 homens?','Gideão','Sansão|Jefté|Otoniel','Com trombetas e tochas, Gideão venceu Midiã (Jz 7).',3],
+ ['O que aconteceu com o reino depois da morte de Salomão?','Dividiu-se em Israel e Judá','Foi conquistado pelo Egito|Ficou sem rei|Mudou a capital para Belém','O reino se dividiu em norte (Israel) e sul (Judá) (1Rs 12).',4],
+ ['Qual rei de Judá encontrou o Livro da Lei no Templo e fez uma grande reforma?','Josias','Ezequias|Acaz|Manassés','Josias redescobriu a Lei e reformou o culto (2Rs 22–23).',4]],
+ o:[['Dos juízes ao rei',2,'Gideão, Sansão, Saul e Davi.',['Gideão~Vence Midiã com 300 homens.~Juízes','Sansão~Luta contra os filisteus.~Juízes','Saul é ungido~Primeiro rei de Israel.~Reino unido','Davi vence Golias~O pastor que virou rei.~Reino unido']],
+    ['O reino de Israel',3,'Saul, Davi, Salomão e a divisão.',['Saul~Primeiro rei.~Reino unido','Davi~Rei segundo o coração de Deus.~Reino unido','Salomão~Constrói o Templo.~Reino unido','Reino dividido~Israel ao norte e Judá ao sul.~Divisão']]]},
+profetas:{q:[
+ ['Qual profeta foi lançado na cova dos leões?','Daniel','Jonas|Elias|Isaías','Daniel foi guardado por Deus na cova dos leões (Dn 6).',1],
+ ['Qual profeta foi engolido por um grande peixe?','Jonas','Jeremias|Eliseu|Amós','Jonas passou três dias dentro do peixe (Jn 1–2).',1],
+ ['Para qual império os judeus foram levados cativos?','Babilônia','Egito|Roma|Grécia','Nabucodonosor levou Judá para a Babilônia (2Rs 24–25).',2],
+ ['Quais amigos de Daniel foram lançados na fornalha de fogo?','Sadraque, Mesaque e Abede-Nego','Ageu, Zacarias e Malaquias|Pedro, Tiago e João|Calebe, Josué e Arão','Os três foram guardados por Deus no fogo (Dn 3).',2],
+ ['Qual rei viu a escrita misteriosa na parede?','Belsazar','Nabucodonosor|Dario|Ciro','Belsazar viu a mão escrever na parede durante o banquete (Dn 5).',3],
+ ['Quem reconstruiu os muros de Jerusalém depois do exílio?','Neemias','Esdras|Zorobabel|Ageu','Neemias liderou a reconstrução dos muros em 52 dias (Ne 2–6).',3],
+ ['Qual rei persa autorizou o retorno dos judeus a Jerusalém?','Ciro','Xerxes|Artaxerxes|Nabucodonosor','Ciro decretou que o povo voltasse e reconstruísse o Templo (Ed 1).',4],
+ ['Qual profeta viu o vale de ossos secos?','Ezequiel','Jeremias|Daniel|Joel','Ezequiel viu os ossos ganharem vida pelo Espírito (Ez 37).',4]],
+ o:[['Do exílio ao retorno',2,'Queda de Jerusalém, exílio, decreto de Ciro e os muros.',['Queda de Jerusalém~Os babilônios destroem a cidade.~586 a.C.','Exílio na Babilônia~O povo vive longe da terra.~Cativeiro','Decreto de Ciro~Os judeus podem voltar.~538 a.C.','Muros reconstruídos~Neemias refaz Jerusalém.~445 a.C.']],
+    ['Profetas em ordem',3,'Elias, Isaías, Jeremias e Daniel.',['Elias~Desafia os profetas de Baal.~séc. IX a.C.','Isaías~Anuncia o Messias.~séc. VIII a.C.','Jeremias~Avisa sobre o exílio.~séc. VII a.C.','Daniel~Fiel na Babilônia.~séc. VI a.C.']]]},
+jesus:{q:[
+ ['Em qual cidade Jesus nasceu?','Belém','Nazaré|Jerusalém|Cafarnaum','Jesus nasceu em Belém da Judeia (Mt 2; Lc 2).',1],
+ ['Quem batizou Jesus no rio Jordão?','João Batista','Pedro|Tiago|André','João batizou Jesus e o Espírito desceu como pomba (Mt 3).',1],
+ ['Quantos discípulos Jesus escolheu para andar com ele?','Doze','Sete|Dez|Setenta','Jesus chamou doze apóstolos (Mc 3).',1],
+ ['Qual foi o primeiro milagre de Jesus?','Transformar água em vinho','Curar um cego|Multiplicar os pães|Andar sobre as águas','Foi nas bodas de Caná da Galileia (Jo 2).',2],
+ ['Quem negou Jesus três vezes?','Pedro','Judas|Tomé|João','Pedro negou Jesus antes do galo cantar (Mt 26).',2],
+ ['Qual discípulo disse que só creria se visse as marcas nas mãos de Jesus?','Tomé','Filipe|André|Mateus','Jesus apareceu a Tomé e ele creu (Jo 20).',3],
+ ['Quantos pães e peixes Jesus usou para alimentar cinco mil homens?','Cinco pães e dois peixes','Sete pães e poucos peixes|Doze pães e três peixes|Dois pães e cinco peixes','Com cinco pães e dois peixes, Jesus alimentou a multidão (Mt 14).',4],
+ ['Quem cedeu seu túmulo novo para sepultar Jesus?','José de Arimateia','Nicodemos|Lázaro|Zaqueu','José de Arimateia pediu o corpo a Pilatos (Mt 27).',4]],
+ o:[['A vida de Jesus',2,'Nascimento, batismo, cruz e ressurreição.',['Nascimento~Jesus nasce em Belém.~Belém','Batismo~João batiza Jesus no Jordão.~Jordão','Crucificação~Jesus morre na cruz.~Gólgota','Ressurreição~Jesus vence a morte.~Terceiro dia']],
+    ['Os últimos dias',3,'Entrada em Jerusalém, ceia, prisão e cruz.',['Entrada em Jerusalém~O povo aclama Jesus.~Domingo','Última ceia~Jesus parte o pão com os discípulos.~Quinta-feira','Prisão no Getsêmani~Jesus é preso.~Noite','Crucificação~Jesus é crucificado.~Sexta-feira']]]},
+igreja:{q:[
+ ['Qual acontecimento marcou o nascimento da Igreja?','Pentecostes','A Ceia|O batismo de Jesus|A Ascensão','O Espírito Santo desceu sobre os discípulos em Jerusalém (At 2).',1],
+ ['Quem foi o primeiro mártir cristão?','Estêvão','Tiago|Pedro|Paulo','Estêvão foi apedrejado depois de pregar (At 7).',1],
+ ['Qual era o nome de Paulo antes da conversão?','Saulo','Simão|Barnabé|Silas','Saulo perseguia a Igreja até encontrar Jesus (At 9).',1],
+ ['Em qual estrada Saulo encontrou Jesus?','Estrada de Damasco','Estrada de Jericó|Estrada de Emaús|Estrada de Jope','Uma luz do céu o derrubou perto de Damasco (At 9).',2],
+ ['Quem acompanhou Paulo na primeira viagem missionária?','Barnabé','Silas|Timóteo|Tito','Barnabé e Saulo foram enviados pela igreja de Antioquia (At 13).',2],
+ ['Qual centurião romano recebeu o Evangelho por meio de Pedro?','Cornélio','Júlio|Públio|Sérgio Paulo','Cornélio e sua casa creram, abrindo as portas aos gentios (At 10).',3],
+ ['Qual casal de fabricantes de tendas ajudou Paulo?','Priscila e Áquila','Ananias e Safira|Zacarias e Isabel|Rute e Boaz','Paulo morou e trabalhou com Priscila e Áquila em Corinto (At 18).',4],
+ ['Em que cidade os discípulos foram chamados cristãos pela primeira vez?','Antioquia','Jerusalém|Roma|Éfeso','Em Antioquia os discípulos receberam o nome de cristãos (At 11).',4]],
+ o:[['Os primeiros passos da Igreja',2,'Ascensão, Pentecostes, Estêvão e conversão de Saulo.',['Ascensão~Jesus volta ao céu.~Monte das Oliveiras','Pentecostes~O Espírito desce.~Jerusalém','Martírio de Estêvão~O primeiro mártir.~Jerusalém','Conversão de Saulo~Jesus aparece a Saulo.~Damasco']],
+    ['As viagens de Paulo',3,'Conversão, viagem, concílio e Roma.',['Conversão de Saulo~O perseguidor é transformado.~Damasco','Primeira viagem~Paulo e Barnabé levam o Evangelho.~Chipre e Ásia Menor','Concílio de Jerusalém~A igreja decide sobre os gentios.~Jerusalém','Viagem a Roma~Paulo chega preso a Roma.~Roma']]]}
+};
+const cxSh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cxTm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const cxSv=()=>{const g=gmG();if(!g.cx||g.cx.dia!==hoje())g.cx={dia:hoje(),ok:{}};return g.cx};
+function cxSessao(per,dif){
+ const b=CXQ[per];if(!b)return[];
+ let L=[...b.q.map((x,i)=>({id:per+':q'+i,tipo:'quiz',dif:x[4],pergunta:x[0],certa:x[1],err:x[2].split('|'),exp:x[3]})),
+  ...b.o.map((x,i)=>({id:per+':o'+i,tipo:'ordem',dif:x[1],pergunta:x[0],exp:x[2],ev:x[3].map(t=>{const a=t.split('~');return{t:a[0],d:a[1],a:a[2]}})}))];
+ L=L.map(x=>[Math.abs(x.dif-dif)+Math.random()*.9,x]).sort((a,b)=>a[0]-b[0]).slice(0,CXRODADA).map(x=>x[1]);
+ return cxSh(L).map(x=>{
+  if(x.tipo==='quiz')return{id:x.id,tipo:'quiz',dif:x.dif,pergunta:x.pergunta,certa:x.certa,opcoes:cxSh([x.certa,...x.err]),exp:x.exp};
+  let w;do{w=cxSh(x.ev)}while(w.every((e,i)=>e===x.ev[i]));
+  const c=Math.random()<.5?'A':'B';
+  return{id:x.id,tipo:'ordem',dif:x.dif,pergunta:x.pergunta,exp:x.exp,certa:c,seqs:c==='A'?{A:x.ev,B:w}:{A:w,B:x.ev}}})
 }
-function cxTimer(){clearInterval(cx.tm);if(cx.modo!=='hard'||cx.r)return;cx.fim=Date.now()+15000;cx.tm=setInterval(()=>{const s=Math.ceil((cx.fim-Date.now())/1000),e=$('cxt');if(e)e.textContent=Math.max(s,0)+' s';if(s<=0){clearInterval(cx.tm);act.cxr({e:-1})}},300)}
+function cxTick(){if(cxLoaded)return;cxLoaded=true;try{nxCheck()}catch(e){}}
+function cxBox(e,k,esconde){return `<div class="cxb"><span class="cxa">${esconde?'?':esc(e.a||'')}</span><b>${esc(e.t)}</b>${esconde?'':`<i>${esc(e.d||'')}</i>`}</div>`+(k?'<div class="cxl"></div>':'')}
+function cxSeq(L,letra,q){const rs=cx.r,n=L.length,st=rs?(letra===q.certa?'ok':letra===rs.esc?'no':'dim'):'';
+ return `<button class="cxs ${st}" data-act="cxr" data-e="${letra}" ${rs?'disabled':''} aria-label="Sequência ${letra}"><span class="cxsl">Sequência ${letra}</span><span class="cxt">${L.map((e,i)=>cxBox(e,i<n-1,cx.modo==='hard'&&!rs)).join('')}</span></button>`}
+function cronixV(){
+ const w=c=>`<div class="cx ${cx.v==='home'?'':'jg'}">${cx.v==='home'?'<button class="cxp sm" data-act="go" data-t="games">‹ JOGOS</button>':''}<div class="cxh"><div class="cxlg">${spr('cronometro',cx.v==='home'?6:3)}</div><h1>CRONIX</h1><div class="cxo">❦</div><p>a linha do tempo que você constrói</p></div>${c}</div>`;
+ if(cx.v==='home'){
+  const dif=`<div class="cxd" role="group" aria-label="Dificuldade">${CXN.map((n,i)=>`<button class="${cx.dif===i+1?'on':''}" data-act="cxdif" data-d="${i+1}" aria-pressed="${cx.dif===i+1}">${n}</button>`).join('')}</div>`;
+  const per=CXP.map(p=>{const b=CXQ[p.id],n=b.q.length+b.o.length;return `<div class="cxc cxpc"><span class="cxic">${spr(p.ic,3)}</span><div><h2>${esc(p.nome)}</h2><p>${esc(p.desc)} · ${n} desafios</p></div><div class="cxbt"><button class="cxp" data-act="cxgo" data-p="${p.id}" data-m="padrao">PADRÃO</button><button class="cxp hm" data-act="cxgo" data-p="${p.id}" data-m="hard">HARD MEMORY</button><button class="cxp vs" data-act="cxgo" data-p="${p.id}" data-m="visual">VISUAL</button></div></div>`}).join('');
+  return w(dif+`<p class="cxm" style="text-align:center">+${CXXP[1]} XP por acerto (uma vez por dia em cada desafio)<br>HARD MEMORY: ${CXSEG} s por desafio, sem datas nem descrições · VISUAL: linha do tempo na horizontal</p>`+per);
+ }
+ if(cx.v==='fim'){
+  const t=cx.itens.length,pc=Math.round(cx.ac/t*100);
+  return w(`<div class="cxc" style="text-align:center"><div class="cxfimi">${spr(pc>=70?'trophy':'star',5)}</div><h2>Rodada concluída</h2><div class="cxsum"><div><b>${cx.ac}/${t}</b><span>acertos</span></div><div><b>${pc}%</b><span>aproveitamento</span></div><div><b>+${cx.pts} XP</b><span>ganhos agora</span></div><div><b>${cxTm(cx.total)}</b><span>tempo</span></div></div><div class="cxbt"><button class="cxp" data-act="cxgo" data-p="${cx.p}" data-m="${cx.modo}">JOGAR DE NOVO</button><button class="cxp sm" data-act="cxhome">OUTRO PERÍODO</button></div></div>`);
+ }
+ const q=cx.itens[cx.i];if(!q){cx.v='fim';return cronixV()}
+ const rs=cx.r,hard=cx.modo==='hard',n=cx.itens.length;
+ const tt=rs&&cx.tt!=null?cx.tt:(hard?CXSEG+' s':'0:00'),bw=rs&&cx.bw!=null?cx.bw:(hard?100:Math.round(cx.i/n*100));
+ const top=`<div class="cxtop"><button class="cxp sm" data-act="cxhome">‹ SAIR</button><span>${cx.i+1}/${n}</span><span class="cxchip" aria-label="Cronômetro">${spr('cronometro',2)}<span id="cxt">${tt}</span></span></div><div class="cxbar ${hard&&bw<35?'lo':''}" id="cxbar"><i id="cxb" style="width:${bw}%"></i></div>`;
+ const fb=rs?`<div class="cxf ${rs.correta?'ok':'no'}" role="status"><b>${rs.tempo?'Tempo esgotado! ':''}${rs.correta?'Correto! '+(rs.xp?'+'+rs.xp+' XP':'(sem XP: já acertada hoje)'):'Não foi dessa vez.'}</b>${rs.correta?'':`<p class="cxr">Certa: ${esc(rs.certa)}</p>`}${rs.explicacao?`<p>${esc(rs.explicacao)}</p>`:''}<button class="cxp" data-act="cxnext">${cx.i+1<n?'PRÓXIMA':'FINALIZAR'}</button></div>`:'';
+ if(q.tipo==='quiz')return w(top+`<div class="cxq"><div class="cxqi">${spr('interrogacao',3)}<h2>${esc(q.pergunta)}</h2></div>${q.opcoes.map((o,i)=>`<button class="cxo2 ${rs?(o===q.certa?'ok':i===rs.esc?'no':'dim'):''}" data-act="cxr" data-e="${i}" ${rs?'disabled':''}><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>${fb}`);
+ return w(top+`<div class="cxq"><div class="cxqi">${spr('ordem',3)}<h2>${esc(q.pergunta)}</h2></div><p class="cxm">Qual sequência está em ordem cronológica?</p><div class="cxtl ${cx.modo==='visual'?'h':''}">${cxSeq(q.seqs.A,'A',q)}${cxSeq(q.seqs.B,'B',q)}</div></div>${fb}`);
+}
+function cxTimer(){clearInterval(cx.tm);if(cx.v!=='jogo'||cx.r)return;const hard=cx.modo==='hard',ini=Date.now();cx.ini=ini;cx.fim=ini+CXSEG*1000;
+ cx.tm=setInterval(()=>{if(tab!=='cronix'||cx.v!=='jogo'){clearInterval(cx.tm);return}
+  const e=$('cxt'),b=$('cxb'),bar=$('cxbar');let txt,w;
+  if(hard){const ms=Math.max(0,cx.fim-Date.now());txt=Math.ceil(ms/1000)+' s';w=Math.round(ms/(CXSEG*10));if(bar)bar.classList.toggle('lo',w<35)}
+  else{txt=cxTm((Date.now()-ini)/1000);w=Math.round(cx.i/cx.itens.length*100)}
+  cx.tt=txt;cx.bw=w;if(e)e.textContent=txt;if(b)b.style.width=w+'%';
+  if(hard&&cx.fim-Date.now()<=0){clearInterval(cx.tm);act.cxr({e:-1})}},200)}
 function linksV(){
  const lb={ig:'ABRIR INSTAGRAM',ft:'ABRIR NO GOOGLE FOTOS',mp:'ABRIR NO GOOGLE MAPS'},ic={ig:'link',ft:'link',mp:'link'};
  let i=0;
@@ -2614,7 +2763,7 @@ const SECTIONS=[
  {k:'games',l:'Games',v:gamesV,i:'gamepad',g:'nav'},
  {k:'xp',l:'XP',v:xpV,i:'xp',g:'nav'},
  {k:'links',l:'Links',v:linksV,i:'link',g:'nav'},
- {k:'cronix',l:'CRONIX',v:cronixV,i:'hourglass',g:'nav',hide:true},
+ {k:'cronix',l:'CRONIX',v:cronixV,i:'timer',g:'nav',hide:true},
  {k:'oficina',l:'Oficina da Mídia',v:oficina,i:'graduation-cap',g:'nav'},
  {k:'metricas',l:'Minhas métricas',v:metricas,i:'chart',g:'ativ'},
  {k:'disponibilidade',l:'Disponibilidade',v:disponibilidade,i:'calendar-check',g:'ativ'},
@@ -2628,6 +2777,7 @@ const SECTIONS=[
 
 /* Ícones no estilo Lucide (traço 2, cantos arredondados) */
 const LUCIDE={
+ 'timer':'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
  'hourglass':'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
  'music':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
  'eye':'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
