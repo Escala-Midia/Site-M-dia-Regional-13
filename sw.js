@@ -15,7 +15,7 @@
  *
  * Para publicar uma versão nova: aumente o número em VERSAO (ex.: '35') e suba o sw.js junto com o index.html.
  */
-const VERSAO = '34';
+const VERSAO = '37';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const ARQUIVOS = [
@@ -27,7 +27,9 @@ const ARQUIVOS = [
   'icons/icon-512.png',
   'icons/icon-maskable-192.png',
   'icons/icon-maskable-512.png',
-  'icons/favicon-32.png'
+  'icons/favicon-32.png',
+  'img/games-bg.jpg',
+  'cronix-perguntas.json'
 ];
 
 self.addEventListener('install', e => {
