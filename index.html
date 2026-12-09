@@ -1369,8 +1369,6 @@ const act={
  musab:d=>{musOpen=musOpen==d.e?null:d.e;render()},
  musave:d=>{const e=S.escalas.find(x=>x.id==d.e);if(!e||!musPode(e))return;const n=$('m-n').value.trim();if(!n)return toast('Informe o nome da música.');const l=$('m-l').value.trim();if(l&&!safeUrl(l))return toast('O link deve começar com http:// ou https://');e.mus={nome:n,cantor:$('m-c').value.trim(),link:l,obs:$('m-o').value.trim()};musOpen=null;save();render();toast('Música indicada.')},
  musdel:d=>{const e=S.escalas.find(x=>x.id==d.e);if(!e||!musPode(e)||!confirm('Remover a música?'))return;delete e.mus;musOpen=null;save();render()},
- lkopen:d=>{window.open(LK_ALL[+d.i].u,'_blank','noopener')},
- lkcopy:async d=>{const u=LK_ALL[+d.i].u;try{await navigator.clipboard.writeText(u)}catch(e){const a=document.createElement('textarea');a.value=u;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('Link copiado.')},
  modo:d=>{readCfg();modo=d.m;err='';render()},
  sugauto:()=>{modo='auto';tab='agenda';menu=false;render();scrollTo(0,0)},
  cd:d=>{
@@ -1919,26 +1917,7 @@ Object.assign(act,{cfgsave:()=>{
    g = categoria (nav, ativ, lid ou perfil; sem g vai para "Navegação")
    show = quem pode ver · hide = não mostrar no menu */
 
-/* ===== OFICINA DA MÍDIA (em breve) e LINKS ===== */
-const LINKS=[
- {c:'Instagram — Regional',t:'ig',l:[['ADBRAS Piracicaba Caruaru','https://www.instagram.com/adbraspiracicabacaruaru/']]},
- {c:'Instagram — Congregações',t:'ig',l:[
-  ['ADMP São José da Escócia','https://www.instagram.com/admpsjdaescocia/'],
-  ['ADMP São Francisco','https://www.instagram.com/admp.saofrancisco/'],
-  ['ADMP Vila Peladas','https://www.instagram.com/admp.vilapeladas/'],
-  ['Vila Igrejinha','https://www.instagram.com/vila.igrejinhaadbras/'],
-  ['ADMP Vila do Aeroporto','https://www.instagram.com/admp.viladoaeroporto/'],
-  ['ADMP Petrópolis','https://www.instagram.com/admp.petropolis/'],
-  ['ADMP Pesqueira Centenário','https://www.instagram.com/admp.pesqueiracentenario/'],
-  ['ADMP Riacho Doce','https://www.instagram.com/admp.riachodoce/'],
-  ['ADMP Sanharó','https://www.instagram.com/admp.sanharo/'],
-  ['ADMP Cachoeirinha Centro','https://www.instagram.com/admp.cachoeirinhacentro/'],
-  ['ADMP Cachoeirinha Noemia','https://www.instagram.com/admp.cachoeirinhanoemia/'],
-  ['ADMP José Liberato','https://www.instagram.com/admp.joseliberato/'],
-  ['ADMP José Carlos de Oliveira','https://www.instagram.com/admp.josecarlosoliv/']]},
- {c:'Álbuns de fotos',t:'ft',l:[['Álbum de fotos da igreja','https://photos.app.goo.gl/DcSBhNesNE8weokJ9'],['Congresso UMADP 2026','https://photos.app.goo.gl/QrMfaZ3DdxjT8nzX8']]},
- {c:'Localização',t:'mp',l:[['ADBRAS Piracicaba Caruaru — Google Maps','https://www.google.com/maps/search/?api=1&query=ADBRAS%20Piracicaba%20Caruaru%20Regional%2013%20Rua%20da%20Prosperidade%20Salgado%20Caruaru']]}];
-const LK_ALL=LINKS.flatMap(g=>g.l.map(x=>({n:x[0],u:x[1],t:g.t})));
+/* ===== OFICINA DA MÍDIA (em breve) ===== */
 function oficina(){
  return `<h1>Oficina da Mídia</h1><section class="card" style="text-align:center;padding:36px 22px">
  <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--card2);display:grid;place-items:center;color:var(--ac)">${lu('graduation-cap',32)}</div>
@@ -1985,13 +1964,6 @@ function nxCheck(){
  if(ch)save();
 }
 const NXI={login:'flame',nivel:'trophy',rank:'trophy',conquista:'star'};
-function linksV(){
- const lb={ig:'ABRIR INSTAGRAM',ft:'ABRIR NO GOOGLE FOTOS',mp:'ABRIR NO GOOGLE MAPS'},ic={ig:'link',ft:'link',mp:'link'};
- let i=0;
- return `<h1>Links</h1>`+LINKS.map(g=>`<section class="card"><h2>${esc(g.c)}</h2>`+g.l.map(()=>{const x=LK_ALL[i],k=i++;
-  return `<div class="item" style="flex-direction:column;align-items:stretch;gap:8px"><div class="row" style="gap:8px;align-items:center">${lu(ic[x.t],18)}<b style="flex:1">${esc(x.n)}</b></div>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-act="lkopen" data-i="${k}">${lb[x.t]}</button><button class="btn2" data-act="lkcopy" data-i="${k}">${lu('copy',16)} COPIAR LINK</button></div></div>`}).join('')+`</section>`).join('')+crHTML();
-}
 const GROUPS=[
  {k:'nav',l:'Navegação'},
  {k:'ativ',l:'Minha atividade'},
@@ -2006,7 +1978,6 @@ const SECTIONS=[
  {k:'ranking',l:'Ranking',v:rankingV,i:'trophy',g:'nav'},
  {k:'chat',l:'Chat',v:chat,i:'messages-square',g:'nav'},
  {k:'xp',l:'XP',v:xpV,i:'xp',g:'nav'},
- {k:'links',l:'Links',v:linksV,i:'link',g:'nav'},
  {k:'oficina',l:'Oficina da Mídia',v:oficina,i:'graduation-cap',g:'nav'},
  {k:'metricas',l:'Minhas métricas',v:metricas,i:'chart',g:'ativ'},
  {k:'disponibilidade',l:'Disponibilidade',v:disponibilidade,i:'calendar-check',g:'ativ'},
