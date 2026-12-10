@@ -640,7 +640,7 @@ function cardPend(){
 }
 function home(){
  const nl=naoLidos().map(a=>`<section class="card row sp"><span><b>Novo aviso:</b> ${esc(a.titulo)}</span><button class="pill chip on" data-act="go" data-t="avisos">Ver</button></section>`).join('');
- return `<div class="row sp" style="margin:8px 0 6px"><h1 style="margin:0">Olá, ${esc(dn(P(me)))}</h1><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:56px;width:auto"></div>${cardBday()}<div class="hm"><div class="hm-a">${cardBadge()}</div><div class="hm-b">${nl}${cardEscalas()}${cardAuto()}${cardDisp()}${cardAniv()}${cardPend()}${rkCard(false)}</div></div>`;
+ return `<div class="row sp" style="margin:8px 0 6px"><h1 style="margin:0">Olá, ${esc(dn(P(me)))}</h1><img class="logo" src="${LOGO}" alt="Escala Church Mídia" style="height:56px;width:auto"></div>${cardBday()}<div class="hm"><div class="hm-a">${cardBadge()}</div><div class="hm-b">${nl}${cardEscalas()}${cardAuto()}${cardDisp()}${cardAniv()}${cardPend()}${rkCard(false)}${atribCard()}</div></div>`;
 }
 const escalasV=()=>`<h1>Próximas escalas</h1>${cardEscalas()}${shareCard()}`;
 function cal(){
@@ -1069,7 +1069,7 @@ function badgeEditor(){
  const c0=cr(me),ed={cor:c0.cor,fonte:c0.fonte,stickers:c0.stickers.map(s=>({...s}))},MAX=10;
  const SPOTS=[[15,17],[85,17],[10,38],[90,38],[16,54],[84,54],[30,70],[70,70],[10,86],[90,86]];
  const o=document.createElement('div');o.className='ov';
- o.innerHTML=`<div class="dl" role="dialog" aria-modal="true" aria-label="Personalizar crachá"><h2>Personalizar crachá</h2><div id="bprev" style="margin:54px 0 14px"></div><p class="mut" style="text-align:center;margin:0">Arraste os ícones para mover e toque para remover.</p><label>Cor de destaque</label><div class="row wr" id="bcor"></div><label for="bfoto">Foto de perfil</label><input type="file" id="bfoto" accept="image/*"><label>Ícones (opcional) <span id="bcnt"></span></label><div class="row wr bpick" id="bstk"></div><label>Emojis</label><div class="row wr" id="bemo"></div><div class="row" style="margin-top:8px"><button class="pill" data-clear>Limpar ícones</button></div><label>Fonte do nome</label><div class="row wr" id="bfnt"></div><div class="row" style="margin-top:16px"><button class="btn2" style="flex:1" data-x>Cancelar</button><button class="btn" style="flex:1" data-ok>Salvar</button></div></div>`;
+ o.innerHTML=`<div class="dl" role="dialog" aria-modal="true" aria-label="Personalizar crachá"><h2>Personalizar crachá</h2><div id="bprev" style="margin:54px 0 14px"></div><p class="mut" style="text-align:center;margin:0">Arraste os ícones para mover e toque para remover.</p><label>Cor de destaque</label><div class="row wr" id="bcor"></div><label for="bfoto">Foto de perfil</label><input type="file" id="bfoto" accept="image/*"><label>Ícones (opcional) <span id="bcnt"></span></label><div class="row wr bpick" id="bstk"></div><div class="row" style="margin-top:8px"><button class="pill" data-clear>Limpar ícones</button></div><label>Fonte do nome</label><div class="row wr" id="bfnt"></div><div class="row" style="margin-top:16px"><button class="btn2" style="flex:1" data-x>Cancelar</button><button class="btn" style="flex:1" data-ok>Salvar</button></div></div>`;
  document.body.appendChild(o);
  const on=e=>ed.stickers.some(s=>s.e===e);
  const draw=()=>{
@@ -1669,7 +1669,7 @@ function rkCard(full){
  const slot=(x,pos)=>x?`<div class="pp p${pos}" style="--mc:${MEDAL[pos-1]}">${pos===1&&any?`<span class="crown" role="img" aria-label="Primeiro lugar">${lu('crown',36)}</span>`:''}<span class="rph">${av(x.p,pos===1?78:60)}</span><span class="rnm">${esc(dn(x.p))}</span><span class="rpt">${x.pts} pts</span><span class="rbs">${pos}º</span></div>`:'<div></div>';
  const pod=`<div class="pod">${slot(L[1],2)}${slot(L[0],1)}${slot(L[2],3)}</div>`;
  const rest=L.slice(3,full?L.length:5).map((x,i)=>`<div class="rkr"><b class="rkn">${i+4}º</b>${av(x.p,36)}<span class="rkname">${esc(dn(x.p))}</span><span class="pill">${x.pts} pts</span></div>`).join('');
- const acao=lider()?`<button class="btn2" style="width:100%" data-act="rkzero">${lu('rotate',16)}&nbsp;Zerar ranking</button>`:`<button class="btn" data-act="rkshare">${lu('share',16)}&nbsp;Compartilhar</button>`;
+ const acao=rkAcoes();
  return `<section class="card rk"><div class="row sp wr"><h2 style="margin:0">Ranking</h2><span class="mut">${z.d?'zerado em '+br(z.d):'ranking geral'}</span></div>${any?'':'<p class="mut" style="margin:8px 0 0">Ninguém pontuou ainda.</p>'}${pod}<div class="rkl">${rest}</div>${!full&&L.length>5?'<button class="pill" style="margin:10px 0 0" data-act="go" data-t="ranking">Ver ranking completo</button>':''}<h3 style="margin:14px 0 6px">Como ganhar XP</h3>${xpFormasHTML()}<div style="height:12px"></div>${acao}</section>`;
 }
 const rankingV=()=>`<h1>Ranking</h1>${rkCard(true)}`;
@@ -1888,7 +1888,7 @@ function xpLogin0(){
  if(!me)return;const g=gmG();g.login=g.login||{};
  const l=g.login[me]||{d:'',seq:0},h=hoje();if(l.d===h)return;
  const ontem=ld(new Date(Date.now()-864e5)),seq=l.d===ontem?l.seq+1:1;
- const c=CFG();g.login[me]={d:h,seq,max:Math.max(l.max||0,seq)};xpAdd(c.login+(seq===7?c.b7:seq===15?c.b15:seq===30?c.b30:0));
+ const c=CFG();g.login[me]={d:h,seq,max:Math.max(l.max||0,seq)};{const q=c.login+(seq===7?c.b7:seq===15?c.b15:seq===30?c.b30:0);xpAdd(q);g.xpL=g.xpL||{};if(typeof g.xpL[me]==='number')g.xpL[me]+=q}
  g.aniv=g.aniv||{};const y=h.slice(0,4);if(isB(P(me))&&g.aniv[me]!==y){g.aniv[me]=y;xpAdd(c.aniv)}
  save();
 }
@@ -1982,6 +1982,7 @@ const SECTIONS=[
  {k:'pedidos',l:'Mural de pedidos',v:pedidos,i:'message-heart',g:'nav'},
  {k:'ranking',l:'Ranking',v:rankingV,i:'trophy',g:'nav'},
  {k:'chat',l:'Chat',v:chat,i:'messages-square',g:'nav'},
+ {k:'minhaequipe',l:'Minha equipe',v:()=>minhaEquipe(),i:'team',g:'nav'},
  {k:'games',l:'Games',v:()=>gamesV(),i:'gamepad',g:'nav',show:()=>!P(me).dev},
  {k:'xp',l:'XP',v:xpV,i:'xp',g:'nav'},
  {k:'oficina',l:'Oficina da Mídia',v:oficina,i:'graduation-cap',g:'nav'},
@@ -2036,6 +2037,10 @@ const LUCIDE={
  'share':'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/>',
  'rotate':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  'download':'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+ 'team':'<circle cx="12" cy="7" r="3"/><circle cx="4.8" cy="9.4" r="2.2"/><circle cx="19.2" cy="9.4" r="2.2"/><path d="M7.5 21v-1.5a4.5 4.5 0 0 1 9 0V21"/><path d="M2 20v-1a3 3 0 0 1 3-3"/><path d="M22 20v-1a3 3 0 0 0-3-3"/>',
+ 'refresh':'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+ 'trash':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+ 'plus-circle':'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
  'circle':'<circle cx="12" cy="12" r="9"/>'};
 const lu=(n,sz=20)=>`<svg class="lu" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]||LUCIDE.circle}</svg>`;
 
@@ -2152,8 +2157,8 @@ Object.assign(act,{
  gmmute:()=>{gmMute=!gmMute;document.getElementById('gmm').textContent=gmMute?'Som: off':'Som: on'},
  gmsend:()=>gmChk(),
  gmstart:d=>{G={m:d.m,pts:0,q:[],i:0,ph:'',t0:0};
-  document.getElementById('gmg').innerHTML=`<div class="gmtop"><button class="gmb" data-act="gmquit">Desistir</button><b id="gmp">0 PT</b><button class="gmb" id="gmm" data-act="gmmute">Som: ${gmMute?'off':'on'}</button></div><div class="gmpanel"><div id="gmq" class="gmword"></div><div class="gmbar"><i id="gmbr"></i></div><input id="gmin" autocomplete="off" autocapitalize="off" spellcheck="false"><div style="margin-top:12px"><button class="gmb" data-act="gmsend">Responder</button></div></div>`;
-  document.getElementById('gmin').addEventListener('keydown',e=>{if(e.key==='Enter')gmChk()});
+  document.getElementById('gmg').innerHTML=`<div class="gmtop"><button class="gmb" data-act="gmquit">Desistir</button><b id="gmp">0 PT</b><button class="gmb" id="gmm" data-act="gmmute">Som: ${gmMute?'off':'on'}</button></div><div class="gmpanel"><div id="gmq" class="gmword"></div><div class="gmbar"><i id="gmbr"></i></div><input id="gmin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>`;
+  document.getElementById('gmin').addEventListener('keydown',e=>{if(e.key==='Enter')gmChk()});document.getElementById('gmin').addEventListener('input',gmAuto);
   gmNext();clearInterval(gmTm);gmTm=setInterval(gmTick,50)},
  gmquit:()=>{clearInterval(gmTm);const t=G.pts;if(t>0){gmD().pts[me]=Math.max(0,Math.round((gmPts(me)+t)*100)/100);save()}G=null;
   document.getElementById('gmg').innerHTML=`<div class="gmpanel"><h2>Partida encerrada</h2><p class="gmword">${t} PT</p><p>${t>0?'Pontos somados ao Ranking de Games.':'Nenhum ponto nesta partida.'}</p><button class="gmb" data-act="gmback">Voltar ao Lobby</button></div>`},
@@ -2195,8 +2200,8 @@ function tetDraw(){const c=document.getElementById('gmc');if(!c||!G||!G.p)return
  const cell=(i,j)=>x.fillRect(i*20+1,j*20+1,18,18);G.b.forEach((r,j)=>r.forEach((v,i)=>v&&cell(i,j)));G.p.s.forEach((r,j)=>r.forEach((v,i)=>v&&cell(G.p.x+i,G.p.y+j)))}
 function tetNew(){const s=TP[Math.floor(Math.random()*7)].map(r=>r.slice());G.p={s,x:Math.floor((10-s[0].length)/2),y:0};if(tetHit(s,G.p.x,0)){clearInterval(gmTm);gmErr();act.gmquit()}}
 function tetLock(){G.p.s.forEach((r,j)=>r.forEach((v,i)=>{if(v&&G.p.y+j>=0)G.b[G.p.y+j][G.p.x+i]=1}));G.pts+=gmCfg().tpc;
- const keep=G.b.filter(r=>r.some(v=>!v)),n=20-keep.length;if(n){G.b=[...Array.from({length:n},()=>Array(10).fill(0)),...keep];const v=gmCfg().tl*n;G.pts+=v;gmFloat('+'+v+'PT');gmOk()}else gmSnd(180,.06);
- G.pts=Math.round(G.pts*100)/100;const p=document.getElementById('gmp');if(p)p.textContent=G.pts+' PT';tetNew()}
+ const keep=G.b.filter(r=>r.some(v=>!v)),n=20-keep.length;if(n){G.b=[...Array.from({length:n},()=>Array(10).fill(0)),...keep];const v=gmCfg().tl*n;G.pts+=v;gmFloat('+'+v+'PT');gmOk();G.ln=(G.ln||0)+n}else gmSnd(180,.06);
+ G.pts=Math.round(G.pts*100)/100;const p=document.getElementById('gmp');if(p)p.textContent=G.pts+' PT';tetNew();if(G&&G.g==='t'&&G.p&&tetSpd()!==G.sp)tetStart()}
 function tetMv(dx,dy){if(!G||!G.p)return 0;if(!tetHit(G.p.s,G.p.x+dx,G.p.y+dy)){G.p.x+=dx;G.p.y+=dy;if(dx)gmSnd(300,.03);return 1}if(dy)tetLock();return 0}
 function tetRot(){const s=G.p.s,r=s[0].map((_,i)=>s.map(w=>w[i]).reverse());for(const o of[0,-1,1,-2,2])if(!tetHit(r,G.p.x+o,G.p.y)){G.p.s=r;G.p.x+=o;gmSnd(520,.05);return}}
 if(!window.gmKb){window.gmKb=1;addEventListener('keydown',e=>{if(!G||G.g!=='t'||!document.getElementById('gmc'))return;const m={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'a',z:'a',Z:'a',x:'a',X:'a',' ':'b'}[e.key];if(m){e.preventDefault();act.tk({k:m})}})}
@@ -2207,9 +2212,10 @@ function cxNext(){if(!document.getElementById('gmg')||!G)return;if(!G.q.length)G
  const o=gmShuf([[it[1],1],[it[2],0]]),m=document.getElementById('cxmap');m.insertAdjacentHTML('beforeend',`<div class="cxq" id="cxcur"><p>${esc(it[0])}</p><div class="cxo">${o.map(x=>`<button class="gmb" data-act="cxa" data-r="${x[1]}">${esc(x[0])}</button>`).join('')}</div></div>`);m.scrollTop=m.scrollHeight}
 Object.assign(act,{
  gmgo:d=>{gmv=d.g;render()},
- tetgo:()=>{G={g:'t',pts:0,b:Array.from({length:20},()=>Array(10).fill(0)),p:null};
-  document.getElementById('gmg').innerHTML=gmBar()+`<div class="gbody"><div class="gscr"><canvas id="gmc" width="200" height="400"></canvas></div><div class="gpad"><div class="gdp"><span></span><button class="gk" data-act="tk" data-k="a" aria-label="Girar">^</button><span></span><button class="gk" data-act="tk" data-k="l" aria-label="Esquerda">&lt;</button><button class="gk" data-act="tk" data-k="d" aria-label="Descer">v</button><button class="gk" data-act="tk" data-k="r" aria-label="Direita">&gt;</button></div><div><button class="gk c" data-act="tk" data-k="a">A</button><button class="gk c" data-act="tk" data-k="b">B</button></div></div></div>`;
-  tetNew();tetDraw();clearInterval(gmTm);gmTm=setInterval(()=>{if(!document.getElementById('gmc')){clearInterval(gmTm);return}tetMv(0,1);tetDraw()},650)},
+ tetgo:()=>{G={g:'t',pts:0,ln:0,b:Array.from({length:20},()=>Array(10).fill(0)),p:null};
+  const ar=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  document.getElementById('gmg').innerHTML=gmBar()+`<div class="gbody"><div class="gscr"><canvas id="gmc" width="200" height="400"></canvas></div><div class="gpad" id="tpad"><div class="gdp"><span></span><button type="button" class="gk" data-tk="a" aria-label="Girar">${ar('M6 15l6-6 6 6')}</button><span></span><button type="button" class="gk" data-tk="l" aria-label="Esquerda">${ar('M15 6l-6 6 6 6')}</button><button type="button" class="gk" data-tk="d" aria-label="Descer">${ar('M6 9l6 6 6-6')}</button><button type="button" class="gk" data-tk="r" aria-label="Direita">${ar('M9 6l6 6-6 6')}</button></div><div><button type="button" class="gk c" data-tk="a" aria-label="Girar">${ar('M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5')}</button><button type="button" class="gk c" data-tk="b" aria-label="Derrubar">${ar('M12 4v11M6 10l6 6 6-6M5 21h14')}</button></div></div></div>`;
+  tetBind();tetNew();tetDraw();tetStart()},
  tk:d=>{if(!G||G.g!=='t')return;const k=d.k;if(k==='l')tetMv(-1,0);else if(k==='r')tetMv(1,0);else if(k==='d')tetMv(0,1);else if(k==='a')tetRot();else{let n=0;while(G&&G.p&&tetMv(0,1)&&n++<25);}tetDraw()},
  cxgo:async()=>{await cxLoad();if(!CXQ.length)return toast('Não foi possível carregar as perguntas.');G={g:'c',pts:0,err:0,q:[]};
   document.getElementById('gmg').innerHTML=gmBar('<span id="cxe">Erros: 0</span>')+`<div class="gmpanel"><div class="cxmap" id="cxmap"></div></div>`;
@@ -2274,6 +2280,7 @@ function devGames(){const c=gmCfg(),g=gmD();return `<h1>Painel Técnico de Games
 <section class="card"><h2>Tempos e pontuação</h2>${GCF.map(([k,l,st])=>`<label for="gc-${k}">${l}</label><input id="gc-${k}" type="number" step="${st}" value="${c[k]}">`).join('')}<button class="btn" style="margin-top:10px" data-act="gcsave">Salvar</button></section>
 <section class="card"><h2>Logotipo e ícones dos jogos</h2>${[['logo','Logotipo da área de Games'],['pal','Ícone do Jogo das Palavras'],['cx','Ícone do Cronix'],['tet','Ícone do Tetris']].map(a=>`<label>${a[1]}</label><input type="file" accept="image/*" data-gimg="${a[0]}">`).join('')}<button class="btn2" style="margin-top:10px" data-act="gcreset">Restaurar padrão</button></section>
 <section class="card"><h2>Perguntas extras do Cronix</h2><p class="mut">Uma por linha: pergunta|resposta certa|resposta errada. Elas se somam às do arquivo cronix-perguntas.json.</p><textarea id="gc-q" rows="8">${esc((g.cxq||[]).map(q=>q.join('|')).join('\n'))}</textarea><button class="btn" style="margin-top:10px" data-act="gcq">Salvar perguntas</button></section>
+<section class="card"><h2>Ranking de Games</h2><p class="mut">Zere ou atualize o ranking de pontos dos jogos.</p>${gmRkAdmin()}</section>
 <section class="card"><h2>Acesso do Desenvolvedor</h2><button class="btn2" data-act="gcpw">Alterar senha</button></section>`}
 const _pick=act.pick;
 Object.assign(act,{
@@ -2469,13 +2476,13 @@ function bicoSync(){BICO_KEYS.length=0;Object.keys(BICONS).forEach(k=>BICO_KEYS.
 bicoSync();
 
 /* ---------- 2) Editor único (crachá e card usam exatamente o mesmo) ---------- */
-const SPOTS_B=[[15,17],[85,17],[10,38],[90,38],[16,54],[84,54],[30,70],[70,70],[10,86],[90,86]];
-const SPOTS_C=[[91,88],[8,88],[30,90],[8,36],[92,52],[62,88],[78,88],[24,12],[56,12],[92,36]];
+const SPOTS_B=[[15,17],[85,17],[10,38],[90,38],[16,54],[84,54],[30,70],[70,70],[10,86],[90,86],[28,8],[72,8],[6,28],[94,28],[6,62],[94,62],[22,78],[78,78],[50,92],[22,90],[78,90],[8,48],[92,48],[34,60],[66,60]];
+const SPOTS_C=[[91,88],[8,88],[30,90],[8,36],[92,52],[62,88],[78,88],[24,12],[56,12],[92,36],[44,90],[8,60],[92,70],[74,12],[40,12],[92,20],[8,12],[50,50],[20,60],[96,96],[4,96],[70,60],[36,36],[84,40],[16,90]];
 function cosEditor(op){
  ensureFontes();
- const ed=op.init(),MAX=10,SP=op.spots;
+ const ed=op.init(),MAX=25,SP=op.spots;
  const ov=document.createElement('div');ov.className='ov';
- ov.innerHTML=`<div class="dl" role="dialog" aria-modal="true" aria-label="Personalizar ${op.nome}"><h2>Personalizar ${op.nome}</h2><div id="bprev" style="margin:${op.pm} 0 14px"></div><p class="mut" style="text-align:center;margin:0">Arraste os ícones para mover e toque para remover.</p><label>Cor de destaque</label><div class="row wr" id="bcor"></div><label for="bfoto">${op.fotoLabel}</label><input type="file" id="bfoto" accept="image/*">${op.fotoExtra||''}<label>Ícones (opcional) <span id="bcnt"></span></label><div class="row wr bpick" id="bstk"></div><label>Emojis</label><div class="row wr" id="bemo"></div><div class="row" style="margin-top:8px"><button class="pill" data-clear>Limpar ícones</button></div>${op.nameField?`<label for="bnome">Nome exibido</label><input id="bnome" maxlength="28" placeholder="${esc(dn(P(me)))}" value="${esc(ed.nome||'')}">`:''}<label>Fonte do nome</label><div class="row wr" id="bfnt"></div><div class="row" style="margin-top:16px"><button class="btn2" style="flex:1" data-x>Cancelar</button><button class="btn" style="flex:1" data-ok>Salvar</button></div></div>`;
+ ov.innerHTML=`<div class="dl" role="dialog" aria-modal="true" aria-label="Personalizar ${op.nome}"><h2>Personalizar ${op.nome}</h2><div id="bprev" style="margin:${op.pm} 0 14px"></div><p class="mut" style="text-align:center;margin:0">Arraste os ícones para mover e toque para remover.</p><label>Cor de destaque</label><div class="row wr" id="bcor"></div><label for="bfoto">${op.fotoLabel}</label><input type="file" id="bfoto" accept="image/*">${op.fotoExtra||''}<label>Ícones (opcional) <span id="bcnt"></span></label><div class="row wr bpick" id="bstk"></div><div class="row" style="margin-top:8px"><button class="pill" data-clear>Limpar ícones</button></div>${op.nameField?`<label for="bnome">Nome exibido</label><input id="bnome" maxlength="28" placeholder="${esc(dn(P(me)))}" value="${esc(ed.nome||'')}">`:''}<label>Fonte do nome</label><div class="row wr" id="bfnt"></div><div class="row" style="margin-top:16px"><button class="btn2" style="flex:1" data-x>Cancelar</button><button class="btn" style="flex:1" data-ok>Salvar</button></div></div>`;
  document.body.appendChild(ov);
  const on=e=>ed.stickers.some(s=>s.e===e);
  const prev=()=>{ov.querySelector('#bprev').innerHTML=op.preview(ed)};
@@ -2483,7 +2490,6 @@ function cosEditor(op){
   prev();
   ov.querySelector('#bcor').innerHTML=CORES_C.map(c=>`<button class="sw" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${c===ed.cor}" style="background:${c}"></button>`).join('');
   ov.querySelector('#bstk').innerHTML=BICO_KEYS.map(k=>`<button class="pill bpk ${on('ic:'+k)?'chip on':''}" data-e="ic:${k}" aria-label="Ícone ${BICONS[k].n}" aria-pressed="${on('ic:'+k)}" title="${BICONS[k].n}">${biconSVG(k,'bpi')}</button>`).join('');
-  ov.querySelector('#bemo').innerHTML=STK.map(e=>`<button class="pill ${on(e)?'chip on':''}" data-e="${e}" aria-label="Emoji ${e}" style="font-size:20px;min-width:44px;min-height:40px">${e}</button>`).join('');
   ov.querySelector('#bfnt').innerHTML=FONTES_C.map(f=>`<button class="pill bfn ${f.id===ed.fonte?'chip on':''}" data-f="${f.id}" aria-pressed="${f.id===ed.fonte}" style="font-family:${f.f};font-weight:${f.w}">${f.n}</button>`).join('');
   ov.querySelector('#bcnt').textContent=`(${ed.stickers.length}/${MAX})`;
  };
@@ -2496,7 +2502,7 @@ function cosEditor(op){
   else if('nofoto' in b.dataset){ed.foto='';draw()}
   else if(b.dataset.c){ed.cor=b.dataset.c;draw()}
   else if(b.dataset.f){ed.fonte=b.dataset.f;draw()}
-  else if(b.dataset.e){const i=ed.stickers.findIndex(s=>s.e===b.dataset.e);if(i>=0)ed.stickers.splice(i,1);else if(ed.stickers.length<MAX){const sp=SP[ed.stickers.length%SP.length];ed.stickers.push({e:b.dataset.e,x:sp[0],y:sp[1]})}draw()}
+  else if(b.dataset.e){const i=ed.stickers.findIndex(s=>s.e===b.dataset.e);if(i>=0)ed.stickers.splice(i,1);else if(ed.stickers.length<MAX){const sp=SP[ed.stickers.length%SP.length];ed.stickers.push({e:b.dataset.e,x:sp[0],y:sp[1]})}else toast('Limite de '+MAX+' ícones.');draw()}
  });
  ov.addEventListener('input',e=>{if(e.target.id==='bnome'){ed.nome=e.target.value;prev()}});
  let drag=null;
@@ -2615,7 +2621,7 @@ function gmRkCard(){
  const slot=(x,pos)=>x?`<div class="pp p${pos}${x.p.id===me?' me':''}" style="--mc:${MEDAL[pos-1]}">${pos===1&&any?`<span class="crown" role="img" aria-label="Primeiro lugar">${lu('crown',36)}</span>`:''}<span class="rph">${av(x.p,pos===1?78:60)}</span><span class="rnm">${esc(dn(x.p))}</span><span class="rpt">${gmFmt(x.pts)} pts</span><span class="rbs">${pos}º</span></div>`:'<div></div>';
  const rest=L.slice(3,gmRkAll?L.length:5).map((x,i)=>`<div class="rkr${x.p.id===me?' me':''}"><b class="rkn">${i+4}º</b>${av(x.p,36)}<span class="rkname">${esc(dn(x.p))}</span><span class="pill">${gmFmt(x.pts)} pts</span></div>`).join('');
  const how=[['pal',`+${gmFmt(cfg.pn)} PT Normal · +${gmFmt(cfg.ps)} PT Sobrevivência`],['cx',`+${gmFmt(cfg.cok)} PT por acerto · −${gmFmt(cfg.cerr)} por erro`],['tet',`+${gmFmt(cfg.tl)} PT por linha · +${gmFmt(cfg.tpc)} por peça`]];
- return `<section class="rk2"><div class="row sp wr"><h2 style="margin:0">Ranking de Games</h2><span class="mut">ranking geral</span></div>${any?'':'<p class="mut" style="margin:8px 0 0">Ninguém pontuou ainda.</p>'}<div class="pod">${slot(L[1],2)}${slot(L[0],1)}${slot(L[2],3)}</div><div class="rkl">${rest}</div>${L.length>5?`<button class="pill" style="margin:10px 0 0" data-act="gmrkall">${gmRkAll?'Mostrar menos':'Ver ranking completo'}</button>`:''}<h3 style="margin:14px 0 6px">Como ganhar pontos</h3><div class="gmhow">${how.map(([g,t])=>`<div><img src="${(gmD().ic||{})[g]||GMLOGO[g]}" alt=""><span>${GMNOME[g]}</span><b>${t}</b></div>`).join('')}</div><button class="btn" data-act="gmzap">${lu('share',16)}&nbsp;Compartilhar</button></section>`;
+ return `<section class="rk2"><div class="row sp wr"><h2 style="margin:0">Ranking de Games</h2><span class="mut">ranking geral</span></div>${any?'':'<p class="mut" style="margin:8px 0 0">Ninguém pontuou ainda.</p>'}<div class="pod">${slot(L[1],2)}${slot(L[0],1)}${slot(L[2],3)}</div><div class="rkl">${rest}</div>${L.length>5?`<button class="pill" style="margin:10px 0 0" data-act="gmrkall">${gmRkAll?'Mostrar menos':'Ver ranking completo'}</button>`:''}<h3 style="margin:14px 0 6px">Como ganhar pontos</h3><div class="gmhow">${how.map(([g,t])=>`<div><img src="${(gmD().ic||{})[g]||GMLOGO[g]}" alt=""><span>${GMNOME[g]}</span><b>${t}</b></div>`).join('')}</div>${gmRkAdmin()}<button class="btn" data-act="gmzap">${lu('share',16)}&nbsp;Compartilhar</button></section>`;
 }
 async function gmRkPNG(){
  const L=gmRankL(),any=L.some(x=>x.pts>0),W=1080,H=1450,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -2750,6 +2756,127 @@ Object.assign(act,{
 });
 ['gmstart','tetgo','cxgo'].forEach(k=>{const f=act[k];if(!f)return;act[k]=function(){gmUnlock(true);gmSfx('start');return f.apply(this,arguments)}});
 (()=>{const f=act.gmquit;if(!f)return;act.gmquit=function(){if(G)gmSfx('over');return f.apply(this,arguments)}})();
+</script>
+
+<style id="patch-v41">
+/* nada de selecionar texto / menu de copiar nos botões e nos jogos */
+button,.gk,.gmb,.gmtile,.gpad,.gbody,.gscr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.gmw,.gmw *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gmw input,.gmw textarea{-webkit-user-select:text;user-select:text}
+.gpad,.gpad *{touch-action:none}
+.gk svg{display:block;margin:auto;pointer-events:none}
+/* ranking: botões lado a lado */
+.rkadm{display:flex;gap:8px}
+.rkadm .btn2{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-width:0}
+/* Minha equipe */
+.meq-tabs{display:flex;gap:8px;margin:6px 0 14px}
+.meq{display:grid;gap:56px 14px;padding-top:46px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.meq .bw{max-width:none}
+.meq.c{gap:18px 14px;padding-top:4px;grid-template-columns:minmax(0,1fr)}
+.meq.c .gcd{max-width:none;margin:0}
+@media(min-width:640px){.meq{grid-template-columns:repeat(3,minmax(0,1fr))}.meq.c{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.meq{grid-template-columns:repeat(4,minmax(0,1fr))}.meq.c{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<script>
+/* ===== v41: palavras automático · Tetris rápido · ranking · atribuir XP · minha equipe ===== */
+
+/* --- Jogo das Palavras: acertou, já vai --- */
+function gmAuto(){
+ if(!G||G.ph!=='type')return;
+ const v=document.getElementById('gmin').value,b=gmN(GMB[G.i]);let ok=false;
+ if(G.m==='n')ok=gmN(v)===b;
+ else{const m=gmN(v).match(/^(.+?)\s*(\d+)\s*[^\p{L}\d\s]\s*(\d+)$/u);ok=!!m&&m[1]===b&&+m[2]===G.c&&+m[3]===G.v}
+ if(ok)gmRes(true);
+}
+
+/* --- Tetris: velocidade e controles --- */
+const tetSpd=()=>Math.max(110,380-((G&&G.ln)||0)*14);
+function tetStart(){
+ clearInterval(gmTm);G.sp=tetSpd();
+ gmTm=setInterval(()=>{if(!document.getElementById('gmc')||!G||G.g!=='t'){clearInterval(gmTm);return}tetMv(0,1);tetDraw()},G.sp);
+}
+function tetBind(){
+ const pad=document.getElementById('tpad');if(!pad)return;
+ const hold=new Map();
+ const stop=id=>{const h=hold.get(id);if(h){clearTimeout(h.d);clearInterval(h.r);hold.delete(id)}};
+ pad.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-tk]');if(!b)return;e.preventDefault();
+  try{b.setPointerCapture(e.pointerId)}catch(x){}
+  const k=b.dataset.tk;act.tk({k});
+  if(k==='l'||k==='r'||k==='d'){const h={};h.d=setTimeout(()=>{h.r=setInterval(()=>{if(!document.getElementById('tpad')){stop(e.pointerId);return}act.tk({k})},k==='d'?35:50)},150);hold.set(e.pointerId,h)}
+ });
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>pad.addEventListener(ev,e=>stop(e.pointerId)));
+ ['contextmenu','selectstart','dragstart'].forEach(ev=>pad.addEventListener(ev,e=>e.preventDefault()));
+}
+
+/* --- Ranking do Início: zerar de verdade e atualizar --- */
+function rkAcoes(){
+ const sh=`<button class="btn" data-act="rkshare">${lu('share',16)}&nbsp;Compartilhar</button>`;
+ if(!lider())return sh;
+ return `<div class="rkadm"><button class="btn2" data-act="rkzero">${lu('trash',16)}&nbsp;Zerar ranking</button><button class="btn2" data-act="rkrecalc">${lu('refresh',16)}&nbsp;Atualizar ranking</button></div><div style="height:8px"></div>${sh}`;
+}
+function gmRkAdmin(){
+ if(!lider())return '';
+ return `<div class="rkadm"><button class="btn2" data-act="gmzero">${lu('trash',16)}&nbsp;Zerar ranking</button><button class="btn2" data-act="gmrecalc">${lu('refresh',16)}&nbsp;Atualizar ranking</button></div><div style="height:8px"></div>`;
+}
+const _lidos=id=>S.avisos.filter(a=>(a.lido||[]).includes(id)).length;
+function rkZeroDo(){
+ const g=gmG();g.zb={av:{},an:{}};g.xp={};g.xpL={};g.xpM={};g.xpLog=[];
+ PEOPLE.forEach(p=>{g.zb.av[p.id]=_lidos(p.id);if(g.aniv&&g.aniv[p.id])g.zb.an[p.id]=1;g.xpL[p.id]=0});
+ S.rkZero={t:Date.now(),d:hoje()};
+}
+/* Refaz as somas: escalas, pedidos e desafios vêm sempre do histórico; o XP guardado
+   (avisos, sugestões, aniversário, atribuições) é recalculado do zero e o de login é mantido. */
+function rkRecalc(){
+ const g=gmG(),c=CFG(),z=rkZ(),zb=g.zb||{av:{},an:{}};
+ g.xp=g.xp||{};g.xpL=g.xpL||{};g.xpM=g.xpM||{};let n=0;
+ PEOPLE.forEach(p=>{
+  const id=p.id,
+   av=Math.max(0,_lidos(id)-(zb.av[id]||0))*c.aviso,
+   sg=S.sugestoes.filter(x=>x.who===id&&(x.t||0)>=z.t).length*c.sug,
+   an=(g.aniv&&g.aniv[id]&&!zb.an[id])?c.aniv:0,
+   man=g.xpM[id]||0;
+  if(typeof g.xpL[id]!=='number')g.xpL[id]=Math.max(0,(g.xp[id]||0)-av-sg-an-man);
+  const novo=g.xpL[id]+av+sg+an+man;
+  if(novo!==(g.xp[id]||0))n++;
+  g.xp[id]=novo;
+ });
+ return n;
+}
+async function _sincroniza(){try{if(online){await flush();await pull()}}catch(e){}}
+function xpFormasN(){const c=CFG();return [['Login diário',c.login],['7 dias consecutivos de login',c.b7],['15 dias consecutivos de login',c.b15],['30 dias consecutivos de login',c.b30],['Completar escala completa',c.escala],['Completar desafio',c.desafio],['Visualizar aviso',c.aviso],['Enviar sugestão de melhoria',c.sug],['Fazer aniversário',c.aniv],['Pedido finalizado',PT.pedido]]}
+const atribCard=()=>lider()?`<section class="card"><h2 style="margin:0 0 6px">Atribuir pontuação</h2><p class="mut" style="margin:0 0 10px">Dê XP por algo que a pessoa fez fora do app.</p><button class="btn" data-act="atrib">${lu('plus-circle',16)}&nbsp;Atribuir pontuação</button></section>`:'';
+Object.assign(act,{
+ rkzero:()=>{if(!lider())return;dlg('Zerar ranking?',[],()=>{rkZeroDo();save();render();toast('Ranking zerado.')},'Todos voltam para 0 ponto (escalas, pedidos, desafios e XP). Isso não pode ser desfeito.')},
+ rkrecalc:async()=>{if(!lider())return;await _sincroniza();const n=rkRecalc();save();render();toast(n?`Ranking atualizado: ${n} pessoa${n>1?'s':''} corrigida${n>1?'s':''}.`:'Ranking atualizado. Tudo certo!')},
+ gmzero:()=>{if(!lider())return;dlg('Zerar ranking de Games?',[],()=>{const g=gmD();g.pts={};g.zero={t:Date.now(),d:hoje()};save();render();toast('Ranking de Games zerado.')},'Todos voltam para 0 ponto nos jogos. Isso não pode ser desfeito.')},
+ gmrecalc:async()=>{if(!lider())return;await _sincroniza();const g=gmD();g.pts=g.pts||{};let n=0;PEOPLE.forEach(p=>{const v=g.pts[p.id];if(v===undefined)return;const r=Math.max(0,Math.round((+v||0)*100)/100);if(v!==r){g.pts[p.id]=r;n++}});save();render();toast(n?`Ranking de Games atualizado: ${n} ajuste${n>1?'s':''}.`:'Ranking de Games atualizado.')},
+ atrib:()=>{
+  if(!lider())return;const f=xpFormasN();
+  const o=document.createElement('div');o.className='ov';
+  o.innerHTML=`<div class="dl" role="dialog" aria-modal="true" aria-label="Atribuir pontuação"><h2>Atribuir pontuação</h2><label for="at-p">Pessoa</label><select id="at-p">${PEOPLE.map(p=>`<option value="${esc(p.id)}">${esc(dn(p))}</option>`).join('')}</select><label for="at-f">Atividade</label><select id="at-f">${f.map((x,i)=>`<option value="${i}">${esc(x[0])} · ${x[1]} XP</option>`).join('')}</select><div class="row" style="margin-top:14px"><button class="btn2" style="flex:1" data-x>Cancelar</button><button class="btn" style="flex:1" data-ok>Atribuir</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelector('[data-x]').onclick=()=>o.remove();
+  o.querySelector('[data-ok]').onclick=()=>{
+   const id=o.querySelector('#at-p').value,it=f[+o.querySelector('#at-f').value],p=P(id);if(!p||!it)return;
+   const g=gmG(),n=it[1];g.xp=g.xp||{};g.xpM=g.xpM||{};
+   g.xp[id]=(g.xp[id]||0)+n;g.xpM[id]=(g.xpM[id]||0)+n;
+   g.xpLog=(g.xpLog||[]).concat([{id,por:me,k:it[0],n,t:Date.now()}]).slice(-300);
+   save();o.remove();render();toast(`${dn(p)} recebeu +${n} XP (${it[0]}).`);
+  };
+ }
+});
+
+/* --- Minha equipe: crachás e cards de todo mundo, sempre atualizados --- */
+let meqT='cr';
+function gcdDe(id){const m0=me;me=id;try{return gcdHTML(gcdCfg(),false)}finally{me=m0}}
+function minhaEquipe(){
+ const L=PEOPLE.slice(),cr0=meqT==='cr';
+ const tabs=`<div class="meq-tabs"><button class="pill${cr0?' chip on':''}" data-act="meqtab" data-t="cr" aria-pressed="${cr0}">Crachás</button><button class="pill${cr0?'':' chip on'}" data-act="meqtab" data-t="cd" aria-pressed="${!cr0}">Cards</button></div>`;
+ const itens=cr0?L.map(p=>`<div class="meq-i">${badgeHTML(p,cr(p.id),false)}</div>`):L.map(p=>`<div class="meq-i">${gcdDe(p.id)}</div>`);
+ return `<h1>Minha equipe</h1><p class="mut" style="margin:0 0 8px">${L.length} integrante${L.length===1?'':'s'} do departamento</p>${tabs}<div class="meq${cr0?'':' c'}">${itens.join('')}</div>`;
+}
+act.meqtab=d=>{meqT=d.t==='cd'?'cd':'cr';render()};
 </script>
 
 </body>

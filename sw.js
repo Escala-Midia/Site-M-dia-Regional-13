@@ -15,7 +15,7 @@
  *
  * Para publicar uma versão nova: aumente o número em VERSAO (ex.: '35') e suba o sw.js junto com o index.html.
  */
-const VERSAO = '40';
+const VERSAO = '41';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const ARQUIVOS = [
