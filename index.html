@@ -269,7 +269,6 @@ button:active:not(:disabled){transform:scale(.95)}
 @media (min-width:1500px){
  :root{--pgmax:1480px}
  body:not(.lg){font-size:16px}
- .pg:not(.pg-games):not(.pg-chat):not(.pg-home){column-width:410px;column-gap:28px}
 }
 /* notebooks de tela baixa (1280×720, 1366×768): compacta a altura */
 @media (min-width:1024px) and (max-height:800px){
@@ -811,8 +810,6 @@ let me=null,tab='home',err='',per=30,pend=null,selDay=null,cm=new Date(),tmp={av
 let qEsc='',qAv='',qChat='',syncState='on',gAuth=null,rtWs=null,rtHb=null;
 cm.setDate(1);
 try{me=MS.getItem('me_midia')}catch(e){}
-  if(gAuth&&gAuth.email){const gp=findPersonByEmail(gAuth.email);if(gp)me=gp.id}
-  setSyncState('on');startRealtime();
 const save=()=>{flush()};
 const uid=()=>Date.now()*100+Math.floor(Math.random()*100);
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
@@ -863,21 +860,30 @@ function sbGoogleLogout(){
 }
 async function handleGoogleCallback(){
  try{
-  const h=location.hash||'';
-  if(h.includes('access_token=')){
-   const p=new URLSearchParams(h.slice(1));
-   const tk=p.get('access_token'),expSec=+(p.get('expires_in')||3600);
+  const h=location.hash||'',q=location.search||'';
+  const hp=new URLSearchParams(h.startsWith('#')?h.slice(1):h);
+  const qp=new URLSearchParams(q.startsWith('?')?q.slice(1):q);
+  const oauthErr=hp.get('error_description')||qp.get('error_description')||hp.get('error')||qp.get('error');
+  if(oauthErr){
+   history.replaceState(null,'',location.pathname);
+   err='Erro no login Google: '+oauthErr;
+   setTimeout(()=>toast(err),300);
+   return;
+  }
+  const tk=hp.get('access_token');
+  if(tk){
+   const expSec=+(hp.get('expires_in')||3600);
    history.replaceState(null,'',location.pathname+location.search);
-   if(tk){
-    const r=await fetch(`${SB}/auth/v1/user`,{headers:{apikey:SBKEY,Authorization:'Bearer '+tk}});
-    if(r.ok){
-     const u=await r.json();
-     if(u&&u.email){
-      gAuth={access_token:tk,email:String(u.email).toLowerCase(),name:(u.user_metadata&&u.user_metadata.full_name)||'',exp:Date.now()+expSec*1000};
-      try{localStorage.setItem(GAUTH_KEY,JSON.stringify(gAuth))}catch(e){}
-     }
+   const r=await fetch(`${SB}/auth/v1/user`,{headers:{apikey:SBKEY,Authorization:'Bearer '+tk}});
+   if(r.ok){
+    const u=await r.json();
+    if(u&&u.email){
+     gAuth={access_token:tk,email:String(u.email).toLowerCase(),name:(u.user_metadata&&u.user_metadata.full_name)||'',exp:Date.now()+expSec*1000};
+     try{localStorage.setItem(GAUTH_KEY,JSON.stringify(gAuth))}catch(e){}
     }
    }
+  }else if(qp.get('code')){
+   history.replaceState(null,'',location.pathname);
   }
  }catch(e){console.error(e)}
 }
@@ -1662,6 +1668,8 @@ async function boot(){
    }
   }catch(e){}
   try{me=MS.getItem('me_midia')}catch(e){}
+  if(!me&&gAuth&&gAuth.email){const gp=findPersonByEmail(gAuth.email);if(gp){me=gp.id;try{MS.setItem('me_midia',me)}catch(e){}}}
+  setSyncState('on');startRealtime();
   render();
   pushSync().then(()=>{if(tab==='perfil'&&!document.querySelector('.ov'))render()});
   if(!timer){
@@ -1846,7 +1854,7 @@ const act={
  menux:(d,b,e)=>{if(b.tagName==='BUTTON'||e.target===b)fecharMenu()},
  pick:d=>{if(S.senhas[d.id]){pend=d.id;err='';render()}else entrar(d.id)},
  voltar:()=>{pend=null;err='';render()},
- entrar:async()=>{const v=$('pw').value,st=S.senhas[pend];if(await verifyPw(v,st)){if(st&&!String(st).startsWith('sha256:')){S.senhas[pend]=await hashPw(v);save()}entrar(pend)}else setErr('Senha incorreta.')},
+ entrar:async()=>{const v=$('pw').value,st=S.senhas[pend];if(await verifyPw(v,st)){let ch=0;if(st&&!String(st).startsWith('sha256:')){S.senhas[pend]=await hashPw(v);ch=1}const gp=P(pend);if(gAuth&&gAuth.email&&gp&&!gp.email){gp.email=gAuth.email.toLowerCase();ch=1;toast('Conta Google vinculada a '+dn(gp)+'.')}if(ch)save();entrar(pend)}else setErr('Senha incorreta.')},
  sair:()=>{if(window._menuTm){clearTimeout(window._menuTm);window._menuTm=null}me=null;menu=false;try{MS.removeItem('me_midia')}catch(e){}render()},
  per:d=>{per=+d.n;render()},
  ok:d=>{const a=S.escalas.find(e=>e.id==d.e).assign[d.i];if(a.who!==me)return;a.status='ok';save();render()},
@@ -2387,6 +2395,7 @@ const LUCIDE={
  'refresh':'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
  'trash':'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
  'plus-circle':'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+ 'search':'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
  'circle':'<circle cx="12" cy="12" r="9"/>'};
 const lu=(n,sz=20)=>`<svg class="lu" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE[n]||LUCIDE.circle}</svg>`;
 
@@ -2434,8 +2443,6 @@ const gmRank=()=>PEOPLE.map(p=>[p,gmPts(p.id)]).sort((a,b)=>b[1]-a[1]);
 const gmDk=n=>{const x=new Date(Date.now()-n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const gmShuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let gmv='home',G=null,gmMute=false,gmCtx=null,gmTm=null;
-function gmSnd(f,d=.12,ty='square'){if(gmMute)return;try{gmCtx=gmCtx||new(window.AudioContext||window.webkitAudioContext)();const o=gmCtx.createOscillator(),g=gmCtx.createGain();o.type=ty;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(gmCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,gmCtx.currentTime+d);o.stop(gmCtx.currentTime+d)}catch(e){}}
-function gmOk(){gmSnd(660,.1);setTimeout(()=>gmSnd(990,.15),90)}function gmErr(){gmSnd(140,.35,'sawtooth')}
 const gmI={
  crown:'<svg width="54" height="42" viewBox="0 0 18 14"><path fill="#ffd54a" stroke="#7a5200" stroke-width=".6" d="M1 12V4l4 4 4-6 4 6 4-4v8z"/><text x="9" y="11" font-size="6" font-weight="900" text-anchor="middle" fill="#7a3d00">1</text></svg>',
  fire:'<svg width="22" height="22" viewBox="0 0 16 16"><path fill="#ff7a1a" d="M8 1c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 1 2 1-2 1-4 1-6z"/><path fill="#ffd54a" d="M8 8c1 1 2 2 2 3a2 2 0 0 1-4 0c0-1 1-2 2-3z"/></svg>',
@@ -2447,20 +2454,6 @@ function gmStreakTouch(){
  if(st.d!==gmDk(0)){st.n=st.d===gmDk(1)?st.n+1:1;st.d=gmDk(0);gmD().st[me]=st;save()}
 }
 const _goTab=act.go;act.go=function(d){if(d&&d.k==='games')gmStreakTouch();return _goTab.apply(this,arguments)};
-function gamesV(){
- const p=PEOPLE.find(x=>x.id===me);
- if(!p)return '<div class="gmw"><h1>Games</h1><p>O perfil Desenvolvedor não participa dos jogos. Use o Painel técnico de Games.</p></div>';
- if(gmv==='tet')return gmIntro('Tetris Clássico',gmI.tet,'Peça encaixada vale +0,25 PT e cada linha completa +6 PT. Use as setas e os botões A/B na tela, ou no teclado: setas, Z/X/seta para cima giram e a barra de espaço derruba.','tetgo');
- if(gmv==='cx')return gmIntro('Cronix',gmI.clock,'Siga a rota pelo mapa: escolha a resposta certa entre duas opções. Acerto vale +10 PT e abre um novo caminho; erro tira 1 PT e entra no contador de erros. O mapa cresce até você desistir.','cxgo','cxw');
- if(gmv==='pal')return `<div class="gmw"><div id="gmg"><div class="gmtop"><button class="gmb" data-act="gmback">Voltar</button><b>Jogo das Palavras</b><span></span></div><div class="gmpanel">${gmI.book}<p>Digite o nome do livro mostrado: 1 s para ler e 9 s para digitar (+2 PT).<br>No Modo Sobrevivência digite livro, capítulo e versículo, com qualquer pontuação entre os números (+5 PT).<br>Os livros não se repetem até passarem todos os 66. O jogo só termina em "Desistir".</p><button class="gmb" data-act="gmstart" data-m="n">Modo Normal</button> <button class="gmb" data-act="gmstart" data-m="s">Modo Sobrevivência</button></div></div></div>`;
- const st=gmD().st[me]||{d:'',n:0};
- /* streak atualizado via gmStreakTouch() */
- const r=gmRank(),pos=r.findIndex(x=>x[0].id===me)+1,tile=(ic,n,a,g)=>`<button class="gmtile${a?'':' lk'}" data-act="${a?'gmgo':'gmsoon'}" data-g="${g||''}">${ic}${n}${a?'':'<small>Em breve</small>'}</button>`;
- return `<div class="gmw"><h1 class="row" style="gap:10px;align-items:center">${gmD().logo?`<img src="${gmD().logo}" alt="" style="height:40px">`:''}Olá, ${esc(p?p.apelido||p.nome:'')}</h1>
-${gmEdit?gmEditor():''}<div class="gmcard">${gmDec()}<button class="gmb gmpen" data-act="gmed" aria-label="Editar card">${lu('pencil',16)}</button><div class="gmav">${pos===1&&gmPts(me)>0?`<span class="gmcrown">${gmI.crown}</span>`:''}${p?gmAv(p):''}</div><div><b style="font-size:18px;font-family:${gmCd().f||'inherit'}">${esc(gmCd().nome||dn(p))}</b><div class="gmst"><span>PONTOS<br><b>${gmPts(me)}</b></span><span>RANKING<br><b>${pos}º</b></span><span>${gmI.fire} SEQUÊNCIA<br><b>${st.n} ${st.n===1?'dia':'dias'}</b></span></div></div></div>
-<div class="row" style="gap:8px;flex-wrap:wrap"><button class="gmb" data-act="gmpng">Baixar card (PNG)</button><button class="gmb" data-act="gmzapc">Compartilhar card no WhatsApp</button><button class="gmb" data-act="gmzap">Compartilhar ranking no WhatsApp</button></div>
-<h2 style="margin:16px 0 8px">Escolha um jogo</h2><div class="gmgrid">${tile(gmIc('pal',gmI.book),'Jogo das Palavras',1,'pal')}${tile(gmIc('cx',gmI.clock),'Cronix',1,'cx')}${tile(gmIc('tet',gmI.tet),'Tetris Clássico',1,'tet')}${tile(gmI.lock,'Novo jogo',0)}${tile(gmI.lock,'Novo jogo',0)}${tile(gmI.lock,'Novo jogo',0)}</div>
-<div class="gmrk"><b>Ranking de Games</b>${r.map((x,i)=>`<div><span>${i+1}º ${esc(dn(x[0]))}</span><b>${x[1]}</b></div>`).join('')}</div></div>`}
 function gmNext(){
  if(!document.getElementById('gmg'))return;
  if(!G.q.length)G.q=gmShuf(GMB.map((_,i)=>i));
@@ -2505,8 +2498,6 @@ const gmIntro=(t,ic,txt,a,cls='')=>`<div class="gmw ${cls}"><div id="gmg"><div c
 /* --- Tetris --- */
 const TP=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]]];
 const tetHit=(s,x,y)=>s.some((r,j)=>r.some((v,i)=>v&&(x+i<0||x+i>9||y+j>19||(y+j>=0&&G.b[y+j][x+i]))));
-function tetDraw(){const c=document.getElementById('gmc');if(!c||!G||!G.p)return;const x=c.getContext('2d');x.fillStyle='#9bbc0f';x.fillRect(0,0,200,400);x.fillStyle='#0f380f';
- const cell=(i,j)=>x.fillRect(i*20+1,j*20+1,18,18);G.b.forEach((r,j)=>r.forEach((v,i)=>v&&cell(i,j)));G.p.s.forEach((r,j)=>r.forEach((v,i)=>v&&cell(G.p.x+i,G.p.y+j)))}
 function tetNew(){const s=TP[Math.floor(Math.random()*7)].map(r=>r.slice());G.p={s,x:Math.floor((10-s[0].length)/2),y:0};if(tetHit(s,G.p.x,0)){clearInterval(gmTm);gmErr();act.gmquit()}}
 function tetLock(){G.p.s.forEach((r,j)=>r.forEach((v,i)=>{if(v&&G.p.y+j>=0)G.b[G.p.y+j][G.p.x+i]=1}));G.pts+=gmCfg().tpc;
  const keep=G.b.filter(r=>r.some(v=>!v)),n=20-keep.length;if(n){G.b=[...Array.from({length:n},()=>Array(10).fill(0)),...keep];const v=gmCfg().tl*n;G.pts+=v;gmFloat('+'+v+'PT');gmOk();G.ln=(G.ln||0)+n}else gmSnd(180,.06);
@@ -2562,19 +2553,9 @@ const gmIc=(k,d)=>{const i=(gmD().ic||{})[k];return i?`<img src="${i}" width="40
 const gmDec=()=>(gmCd().ic||[]).map(a=>`<span class="gmdec ${a[1]}">${pxSvg(a[0],34)}</span>`).join('');
 const gmAv=p=>{const f=gmCd().foto;return f?`<img class="av" src="${f}" style="width:76px;height:76px;object-fit:cover" alt="">`:av(p,76)};
 let gmEdit=false;
-function gmEditor(){const cd=gmCd(),ic=cd.ic||[];return `<div class="gmpanel" style="text-align:left;margin-bottom:12px"><h2>Editar card</h2><label>Foto do card</label><input type="file" accept="image/*" data-gimg="cardfoto"><label>Nome exibido</label><input id="ge-n" value="${esc(cd.nome||'')}" placeholder="${esc(dn(P(me)))}"><label>Fonte do nome</label><select id="ge-f">${GMF.map(f=>`<option value="${esc(f[1])}" ${cd.f===f[1]?'selected':''}>${f[0]}</option>`).join('')}</select><label>Ícones decorativos</label>${Object.keys(PXB).map(k=>{const x=ic.find(a=>a[0]===k);return `<div class="row" style="gap:8px;align-items:center;margin:4px 0">${pxSvg(k,28)}<select data-ge="${k}"><option value="">Não usar</option>${GMPOS.map(o=>`<option value="${o[0]}" ${x&&x[1]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`}).join('')}<div class="row" style="gap:8px;margin-top:10px"><button class="gmb" data-act="gmedsave">Salvar</button><button class="gmb" data-act="gmed">Fechar</button></div></div>`}
 function gmImg(f,px,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,px/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};i.src=r.result};r.readAsDataURL(f)}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.gimg;if(!k||!e.target.files[0])return;gmImg(e.target.files[0],k==='cardfoto'?200:160,u=>{const g=gmD();if(k==='cardfoto'){g.card=g.card||{};g.card[me]=Object.assign(g.card[me]||{},{foto:u})}else if(k==='logo')g.logo=u;else{g.ic=g.ic||{};g.ic[k]=u}save();render();toast('Imagem salva.')})});
-function gmCardBlob(cb){const p=P(me),cd=gmCd(),c=document.createElement('canvas');c.width=800;c.height=400;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const im=new Image();
- im.onload=async()=>{x.drawImage(im,0,0,800,400);x.fillStyle='rgba(10,28,56,.6)';x.fillRect(30,90,740,220);x.strokeStyle='#0b1b33';x.lineWidth=6;x.strokeRect(30,90,740,220);
-  const ld=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
-  const f=cd.foto||S.fotos[me],a=f&&await ld(f);if(a)x.drawImage(a,56,120,150,150);else{x.fillStyle=p.cor;x.fillRect(56,120,150,150);x.fillStyle='#fff';x.font='bold 80px monospace';x.fillText(p.nome[0],102,225)}
-  x.fillStyle='#fff';x.font='bold 34px '+(cd.f||'monospace');x.fillText((cd.nome||dn(p)).slice(0,24),230,150);x.font='bold 22px monospace';x.fillText('PONTOS',230,215);x.fillText('RANKING',420,215);x.fillStyle='#ffd54a';x.font='bold 46px monospace';x.fillText(gmPts(me),230,265);x.fillText((gmRank().findIndex(r=>r[0].id===me)+1)+'º',420,265);x.fillStyle='#fff';x.font='16px monospace';x.fillText('Games · Escalas da Mídia',230,295);
-  const pos={tl:[40,24],tr:[704,24],bl:[40,320],br:[704,320]};
-  for(const a2 of cd.ic||[]){const i=await ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pxSvg(a2[0],64).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')));if(i)x.drawImage(i,pos[a2[1]][0],pos[a2[1]][1],56,56)}
-  c.toBlob(cb)};im.src=GAMES_BG}
 const gmDl=(b,n)=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=n;l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-function bicoSync(){BICO_KEYS.length=0;Object.keys(BICONS).forEach(k=>{if(!k.startsWith('dv_')||(me&&P(me).dev))BICO_KEYS.push(k)})}
 function devMig(){if(!S.pessoas.some(p=>p.dev)){S.pessoas.push({id:'dev',nome:'Desenvolvedor',cor:'#0f766e',lider:true,dev:true,sub:'Desenvolvedor'});const l=S.pessoas.find(p=>p.id==='luan');if(l)l.lider=false;setTimeout(()=>{if(online)save()},800)}}
 function devGames(){const c=gmCfg(),g=gmD();return `<h1>Painel Técnico de Games</h1>
 <section class="card"><h2>Tempos e pontuação</h2>${GCF.map(([k,l,st])=>`<label for="gc-${k}">${l}</label><input id="gc-${k}" type="number" step="${st}" value="${c[k]}">`).join('')}<button class="btn" style="margin-top:10px" data-act="gcsave">Salvar</button></section>
@@ -2604,7 +2585,6 @@ Object.assign(act,{
  gm_book:{n:'Livro',s:()=>`<path d="M6 10c6-2 13-1 18 3 5-4 12-5 18-3v28c-6-2-13-1-18 3-5-4-12-5-18-3z" fill="#f6ecd0" ${so}/><path d="M24 13v28" stroke="${BI_O}" stroke-width="2.5"/><path d="M11 18c4-1 8 0 10 2M11 24c4-1 8 0 10 2M27 20c2-2 6-3 10-2M27 26c2-2 6-3 10-2" fill="none" stroke="#8a4b1f" stroke-width="2" stroke-linecap="round"/>`},
  gm_clock:{n:'Cronômetro',s:()=>`<circle cx="24" cy="26" r="16" fill="#f3e2b3" ${so}/><rect x="20" y="4" width="8" height="5" rx="1.5" fill="#8a4b1f" stroke="${BI_O}" stroke-width="2"/><path d="M24 26V16M24 26l8 4" fill="none" stroke="${BI_O}" stroke-width="3" stroke-linecap="round"/><path d="M24 12l2 4h-4z" fill="#dc5050"/>`},
  gm_block:{n:'Blocos',s:()=>`<g ${so}><rect x="6" y="6" width="12" height="12" rx="2" fill="#6f7cff"/><rect x="18" y="6" width="12" height="12" rx="2" fill="#6f7cff"/><rect x="18" y="18" width="12" height="12" rx="2" fill="#4fb386"/><rect x="30" y="30" width="12" height="12" rx="2" fill="#e0b43a"/><rect x="18" y="30" width="12" height="12" rx="2" fill="#dc5050"/></g>`}})})();
-function bicoSync(){BICO_KEYS.length=0;Object.keys(BICONS).forEach(k=>{if(!/^(dv_|gm_)/.test(k)||(k.startsWith('dv_')&&me&&P(me).dev))BICO_KEYS.push(k)})}
 const GKI=['pad','trophy','medal','crown','star','flame','bolt','rocket','sparkle','gm_sword','gm_shield','gm_heart','gm_coin','gm_book','gm_clock','gm_block'].filter(k=>BICONS[k]);
 const gmNivel=id=>Math.floor(gmPts(id)/50)+1;
 const gmFmt=n=>Number(n).toLocaleString('pt-BR');
@@ -2613,43 +2593,9 @@ function gkCard(p,pos,st){const cd=gmCd(),cor=cd.cor||'#7b6be0',[r,g,b]=hex2rgb(
 <div class="gkr"><i class="gkbd">${top?'1º NO RANKING':'GAMER · NÍVEL '+gmNivel(me)}</i><b class="gkn" style="font-family:${ft.f};font-weight:${ft.w};font-size:calc(clamp(20px,5.4vw,32px)*${ft.k})">${esc(cd.nome||dn(p))}</b><em class="gdv"></em><div class="gkch"><span><small>PONTOS</small><b>${gmFmt(gmPts(me))}</b></span><span><small>RANKING</small><b>${pos}º</b></span><span><small>SEQUÊNCIA</small><b>${st.n} ${st.n===1?'dia':'dias'}</b></span></div><div class="gkbc">${barcodeSVG(h)}<small>ID ${num}</small></div></div>
 ${(cd.ic||[]).map(a=>BICONS[a[0]]?`<span class="gks ${a[1]}">${biconSVG(a[0],'gkic')}</span>`:'').join('')}<button class="gkedt" data-act="gmed" aria-label="Editar card">${lu('pencil',16)}</button></div>`}
 function gmEditor(){const cd=gmCd(),ic=cd.ic||[];ensureFontes();return `<div class="gmpanel" style="text-align:left;margin:12px 0;padding:16px"><h2>Editar card</h2><label>Foto do card</label><input type="file" accept="image/*" data-gimg="cardfoto"><label>Nome exibido</label><input id="ge-n" value="${esc(cd.nome||'')}" placeholder="${esc(dn(P(me)))}"><label>Fonte do nome</label><select id="ge-f">${FONTES_C.map(f=>`<option value="${f.id}" ${(cd.fonte||'sora')===f.id?'selected':''}>${esc(f.n||f.id)}</option>`).join('')}</select><label>Cor de destaque</label><div class="row" style="gap:8px;flex-wrap:wrap">${CORES_C.map(c=>`<button class="gmb" data-act="gmcor" data-c="${c}" aria-label="Cor ${c}" style="width:34px;height:34px;padding:0;border-radius:50%;background:${c};${(cd.cor||'#7b6be0')===c?'outline:3px solid #fff':''}"></button>`).join('')}</div><label>Ícones decorativos</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${GKI.map(k=>{const x=ic.find(a=>a[0]===k);return `<div class="row" style="gap:8px;align-items:center"><span style="width:36px;height:36px;flex:none">${biconSVG(k,'gkic')}</span><select data-ge="${k}"><option value="">Não usar</option>${GMPOS.map(o=>`<option value="${o[0]}" ${x&&x[1]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`}).join('')}</div><div class="row" style="gap:8px;margin-top:12px"><button class="gmb" data-act="gmedsave">Salvar</button><button class="gmb" data-act="gmed">Fechar</button></div></div>`}
-function gamesV(){
- const p=PEOPLE.find(x=>x.id===me);
- if(!p)return '<div class="gmw"><h1>Games</h1><p>O perfil Desenvolvedor não participa dos jogos. Use o Painel técnico de Games.</p></div>';
- if(gmv==='tet')return gmIntro('Tetris Clássico',biconSVG('gm_block','gmbi'),'Peça encaixada vale +0,25 PT e cada linha completa +6 PT. Use os botões na tela ou o teclado: setas movem, Z/X/seta para cima giram e a barra de espaço derruba.','tetgo');
- if(gmv==='cx')return gmIntro('Cronix',biconSVG('gm_clock','gmbi'),'Siga a rota pelo mapa: escolha a resposta certa entre duas opções. Acerto vale +10 PT e abre um novo caminho; erro tira 1 PT e entra no contador de erros. O mapa cresce até você desistir.','cxgo','cxw');
- if(gmv==='pal')return `<div class="gmw"><div id="gmg"><div class="gmtop"><button class="gmb" data-act="gmback">Voltar</button><b>Jogo das Palavras</b><span></span></div><div class="gmpanel" style="padding:22px 16px"><span class="gmti" style="margin:0 auto">${biconSVG('gm_book','gmbi')}</span><p>Digite o nome do livro mostrado: 1 s para ler e 9 s para digitar (+2 PT).<br>No Modo Sobrevivência digite livro, capítulo e versículo, com qualquer pontuação entre os números (+5 PT).<br>Os livros não se repetem até passarem todos os 66. O jogo só termina em "Desistir".</p><div class="row" style="gap:10px;justify-content:center;flex-wrap:wrap"><button class="gmb" data-act="gmstart" data-m="n">Modo Normal</button><button class="gmb" data-act="gmstart" data-m="s" style="background:linear-gradient(rgba(255,170,60,.5),rgba(255,120,40,.2))">Modo Sobrevivência</button></div></div></div></div>`;
- const st=gmD().st[me]||{d:'',n:0};
- if(st.d!==gmDk(0)){st.n=st.d===gmDk(1)?st.n+1:1;st.d=gmDk(0);gmD().st[me]=st;setTimeout(save,0)}
- const r=gmRank(),pos=r.findIndex(x=>x[0].id===me)+1,med=['#ffd54a','#cfd6e4','#cd7f32'];
- const tile=(g,n,tag,d,ic)=>`<button class="gmtile" data-act="gmgo" data-g="${g}"><span class="gmti">${gmIc(g,biconSVG(ic,'gmbi'))}</span><b>${n}</b><span class="gmtag">${tag}</span><small>${d}</small><i class="gmbdg ok">Disponível</i></button>`;
- const lock=`<button class="gmtile lk" data-act="gmsoon"><span class="gmti"><svg viewBox="0 0 48 48"><path d="M15 21v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="9" y="21" width="30" height="21" rx="5" fill="#ffd54a" stroke="${BI_O}" stroke-width="2.5"/><circle cx="24" cy="31" r="3" fill="${BI_O}"/></svg></span><b>Novo jogo</b><small>Mais um desafio chegando.</small><i class="gmbdg">Em breve</i></button>`;
- return `<div class="gmw"><div class="gmhd"><div><small>BEM-VINDO(A) AOS GAMES</small><h1 class="row" style="gap:10px;align-items:center">${gmD().logo?`<img src="${gmD().logo}" alt="" style="height:36px">`:''}Olá, ${esc(p.apelido||p.nome)}</h1></div><div class="gmhr"><div class="gmsc"><small>SEUS PONTOS</small><b>${gmFmt(gmPts(me))}</b></div><button class="gmb gmmt" data-act="gmmute">Som: ${gmMute?'off':'on'}</button></div></div>
-${gmEdit?gmEditor():''}${gkCard(p,pos,st)}
-<div class="gmac"><button class="gmb" data-act="gmpng">Baixar card (PNG)</button><button class="gmb" data-act="gmzapc">Compartilhar card</button><button class="gmb" data-act="gmzap">Compartilhar ranking</button></div>
-<h2 style="margin:8px 0 10px">Escolha um jogo</h2><div class="gmgrid">${tile('pal','Jogo das Palavras','+2 / +5 PT','Digite os livros da Bíblia contra o relógio.','gm_book')}${tile('cx','Cronix','+10 PT','Trace a rota certa no mapa bíblico.','gm_clock')}${tile('tet','Tetris Clássico','+6 PT/linha','O clássico de encaixar peças.','gm_block')}${lock}${lock}${lock}</div>
-<div class="gmrk"><h2 style="margin:0">Ranking de Games</h2><div class="gmpod">${[1,0,2].map(i=>r[i]?`<div class="pod p${i+1}${r[i][0].id===me?' me':''}"><span class="gmmed" style="background:${med[i]}">${i+1}</span>${av(r[i][0],i===0?64:52)}<b>${esc(r[i][0].apelido||r[i][0].nome)}</b><small>${gmFmt(r[i][1])} PT</small></div>`:'').join('')}</div>${r.slice(3).map((x,i)=>`<div class="gmrw${x[0].id===me?' me':''}"><span>${i+4}º</span>${av(x[0],30)}<b>${esc(dn(x[0]))}</b><em>${gmFmt(x[1])}</em></div>`).join('')}</div></div>`}
 function tetDraw(){const c=document.getElementById('gmc');if(!c||!G||!G.p)return;const x=c.getContext('2d');x.fillStyle='#a9c43a';x.fillRect(0,0,200,400);x.strokeStyle='rgba(15,56,15,.13)';x.lineWidth=1;for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*20+.5,0);x.lineTo(i*20+.5,400);x.stroke()}for(let j=1;j<20;j++){x.beginPath();x.moveTo(0,j*20+.5);x.lineTo(200,j*20+.5);x.stroke()}
  const cell=(i,j)=>{const X=i*20+1,Y=j*20+1;x.fillStyle='#0f380f';x.fillRect(X,Y,18,18);x.fillStyle='rgba(155,188,15,.45)';x.fillRect(X,Y,18,3);x.fillRect(X,Y,3,18);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(X,Y+15,18,3);x.fillRect(X+15,Y,3,18);x.fillStyle='#306230';x.fillRect(X+6,Y+6,6,6)};
  G.b.forEach((r,j)=>r.forEach((v,i)=>v&&cell(i,j)));G.p.s.forEach((r,j)=>r.forEach((v,i)=>v&&cell(G.p.x+i,G.p.y+j)))}
-function gmCardBlob(cb){const p=P(me),cd=gmCd(),cor=cd.cor||'#7b6be0',[r,g,b]=hex2rgb(cor),ft=fonteC(cd.fonte||'sora'),pos=gmRank().findIndex(x=>x[0].id===me)+1,top=pos===1&&gmPts(me)>0,h=bdNum(p),c=document.createElement('canvas');c.width=1600;c.height=800;const x=c.getContext('2d');x.scale(2,2);
- const ld=s=>new Promise(o=>{const i=new Image();i.onload=()=>o(i);i.onerror=()=>o(null);i.src=s}),ic=k=>ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192">${(BICONS[k]||BICONS.star).s()}</svg>`)),rr=(X,Y,W,H,R)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H)};
- (async()=>{ensureFontes();try{await document.fonts.load(`${ft.w} 40px ${ft.f.split(',')[0]}`)}catch(e){}
-  rr(0,0,800,400,26);x.save();x.clip();let gr=x.createLinearGradient(0,0,800,400);gr.addColorStop(0,'#272250');gr.addColorStop(1,'#0e0c1c');x.fillStyle=gr;x.fillRect(0,0,800,400);
-  gr=x.createRadialGradient(150,150,0,150,150,320);gr.addColorStop(0,`rgba(${r},${g},${b},.42)`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,800,400);
-  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=22;[100,146].forEach(R=>{x.beginPath();x.arc(20,20,R,0,7);x.stroke()});
-  x.fillStyle='rgba(255,255,255,.07)';x.fillRect(290,0,510,400);x.fillStyle='rgba(255,255,255,.14)';x.fillRect(290,0,1,400);
-  const lg=await ld(LOGO);if(lg)x.drawImage(lg,18,16,22,22);x.fillStyle='rgba(255,255,255,.85)';x.font='700 10px sans-serif';x.fillText('GAMES · ESCALAS DA MÍDIA',46,31);
-  x.shadowColor=`rgba(${r},${g},${b},.8)`;x.shadowBlur=30;x.fillStyle=cor;x.beginPath();x.arc(145,210,76,0,7);x.fill();x.shadowBlur=0;
-  const f=cd.foto||S.fotos[me],a=f&&await ld(f);x.save();x.beginPath();x.arc(145,210,68,0,7);x.clip();if(a)x.drawImage(a,77,142,136,136);else{x.fillStyle=p.cor;x.fillRect(77,142,136,136);x.fillStyle='#fff';x.font='800 64px sans-serif';x.textAlign='center';x.fillText(p.nome[0],145,232);x.textAlign='left'}x.restore();x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(145,210,68,0,7);x.stroke();
-  if(top){const cr=await ic(BICONS.crown?'crown':'star');if(cr)x.drawImage(cr,115,92,60,60)}
-  const tag=top?'1º NO RANKING':'GAMER · NÍVEL '+gmNivel(me);x.font='800 12px sans-serif';const tw=x.measureText(tag).width+26;x.fillStyle=cor;rr(325,56,tw,24,12);x.fill();x.fillStyle=inkOn(cor);x.fillText(tag,338,72);
-  let fs=46;const nome=cd.nome||dn(p);x.fillStyle='#fff';do{x.font=`${ft.w} ${fs*ft.k}px ${ft.f}`;fs-=2}while(x.measureText(nome).width>440&&fs>18);x.fillText(nome,325,132);
-  gr=x.createLinearGradient(325,0,600,0);gr.addColorStop(0,cor);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(325,150,280,2);x.fillStyle=cor;x.save();x.translate(328,151);x.rotate(.785);x.fillRect(-4,-4,8,8);x.restore();
-  const ch=[['PONTOS',gmFmt(gmPts(me))],['RANKING',pos+'º'],['SEQUÊNCIA',(gmD().st[me]||{n:0}).n+' d']];ch.forEach((q,i)=>{const X=325+i*146;x.fillStyle='rgba(255,255,255,.1)';rr(X,175,134,66,14);x.fill();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=1;x.stroke();x.fillStyle='rgba(255,255,255,.7)';x.font='700 10px sans-serif';x.fillText(q[0],X+12,196);x.fillStyle=cor;x.font='800 26px sans-serif';x.fillText(q[1],X+12,228)});
-  const {bars,total}=bdBars(h),k=300/total;x.fillStyle='rgba(255,255,255,.75)';bars.forEach(([bx,bw])=>x.fillRect(325+bx*k,290,Math.max(1,bw*k),34));x.font='700 11px sans-serif';x.fillText('ID '+(1000+h%9000),325,346);
-  const P4={tl:[16,44],tr:[736,12],bl:[16,338],br:[736,338]};for(const q of cd.ic||[]){if(!BICONS[q[0]])continue;const im=await ic(q[0]);if(im)x.drawImage(im,P4[q[1]][0],P4[q[1]][1],48,48)}
-  x.restore();c.toBlob(cb)})()}
 Object.assign(act,{
  gmmute:()=>{gmMute=!gmMute;document.querySelectorAll('#gmm,.gmmt').forEach(e=>e.textContent='Som: '+(gmMute?'off':'on'))},
  gmcor:d=>{const g=gmD();g.card=g.card||{};g.card[me]=Object.assign(g.card[me]||{},{cor:d.c});save();render()},
@@ -3055,7 +3001,10 @@ act.pick=d=>{
  const p=P(d.id);
  if(gAuth&&gAuth.email&&p){
   if(p.email&&p.email.toLowerCase()!==gAuth.email.toLowerCase())return toast('Este perfil já está vinculado a outro e-mail Google.');
-  if(!p.email){p.email=gAuth.email.toLowerCase();save();toast('Conta Google vinculada a '+dn(p)+'.')}
+  if(!p.email){
+   if(S.senhas[d.id])return _pickG(d);
+   p.email=gAuth.email.toLowerCase();save();toast('Conta Google vinculada a '+dn(p)+'.');
+  }
   return entrar(d.id);
  }
  if(p&&p.email&&(!gAuth||gAuth.email.toLowerCase()!==p.email.toLowerCase()))return toast('Este perfil exige Login com Google ('+p.email+').');
@@ -3077,22 +3026,24 @@ boot();
 (function(){
  let lastFocus=null;
  const focusables=el=>[...el.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+ const findOv=n=>n&&n.nodeType===1?(n.classList&&n.classList.contains('ov')?n:(n.querySelector?n.querySelector('.ov'):null)):null;
  new MutationObserver(muts=>{
   for(const m of muts){
    m.addedNodes.forEach(n=>{
-    if(n.nodeType===1&&n.classList&&n.classList.contains('ov')){
+    const ov=findOv(n);
+    if(ov&&!ov.classList.contains('dr')){
      lastFocus=document.activeElement;
-     const fs=focusables(n);if(fs.length)setTimeout(()=>fs[0].focus(),10);
+     const fs=focusables(ov);if(fs.length)setTimeout(()=>fs[0].focus(),10);
     }
    });
    m.removedNodes.forEach(n=>{
-    if(n.nodeType===1&&n.classList&&n.classList.contains('ov')&&!document.querySelector('.ov')){
+    if(findOv(n)&&!document.querySelector('.ov')){
      if(lastFocus&&typeof lastFocus.focus==='function'&&document.contains(lastFocus))try{lastFocus.focus()}catch(e){}
      lastFocus=null;
     }
    });
   }
- }).observe(document.body,{childList:true});
+ }).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('keydown',e=>{
   const ovs=document.querySelectorAll('.ov'),ov=ovs[ovs.length-1];
   if(!ov)return;
