@@ -3,7 +3,7 @@
  * O app agora é autossuficiente em um único index.html (+ este sw.js opcional para offline e Push).
  * Sem pastas externas (icons/, img/, manifest.webmanifest ou cronix-perguntas.json).
  */
-const VERSAO = '49';
+const VERSAO = '52';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const ARQUIVOS = [
@@ -81,8 +81,11 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; }
   catch (_) { d = { titulo: 'Escalas da Mídia', corpo: e.data ? e.data.text() : '' }; }
   const titulo = d.titulo || d.title || 'Escalas da Mídia';
+  const ic = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236d55e0'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='32' fill='%23fff'%3EM%3C/text%3E%3C/svg%3E";
   e.waitUntil(self.registration.showNotification(titulo, {
     body: d.corpo || d.body || '',
+    icon: d.icon || ic,
+    badge: d.badge || ic,
     tag: d.tag || undefined,
     renotify: !!d.tag,
     data: { url: d.url || './' }
