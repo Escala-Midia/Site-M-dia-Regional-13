@@ -3,7 +3,7 @@
  * O app agora é autossuficiente em um único index.html (+ este sw.js opcional para offline e Push).
  * Sem pastas externas (icons/, img/, manifest.webmanifest ou cronix-perguntas.json).
  */
-const VERSAO = '45';
+const VERSAO = '47';
 const CACHE = 'midia-v' + VERSAO;
 const CACHE_FONTES = 'midia-fontes';
 const ARQUIVOS = [
