@@ -1,0 +1,7 @@
+/* Estilos do Escalas da Mídia */
+/* Extraído do index.html original + estilos do login Google */
+:root{--bg:#0d0b1c;--card:#181628;--card2:#221f38;--card3:#2d2a47;--bd:#ffffff12;--tx:#f3f1fa;--mut:#9a96ad;--ac:#6d55e0;--glow:#7c64f070;--ok:#5fcf8a;--warn:#e9b94f;--gold:#f0c24b;--tabbg:#1e1b34c2;--sh:0 14px 34px -16px #000d;--tsh:0 22px 44px -12px #000e,0 4px 14px -4px #0008;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.g-login-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:16px 0;padding:16px;background:var(--card2);border:1px solid var(--bd);border-radius:16px}
+.g-login-sep{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.g-user-badge{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx)}
+.g-user-badge img{width:28px;height:28px;border-radius:50%;object-fit:cover}
