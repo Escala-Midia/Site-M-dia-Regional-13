@@ -1,459 +1,521 @@
-/* Escalas da Mídia - script.js completo e corrigido */
+const PEOPLE = [
+  { id: 'luan', nome: 'Luan', cor: '#6d55e0', lider: true, sub: 'Líder da mídia · sede regional' },
+  { id: 'julia', nome: 'Julia', cor: '#c0507a' },
+  { id: 'miqueias', nome: 'Miquéias', cor: '#2f8f83' },
+  { id: 'esther', nome: 'Esther', cor: '#d1723a' },
+  { id: 'giovanna', nome: 'Giovanna', cor: '#3b7bd4' }
+];
+const SENHA_LIDER = 'GABILOVE';
+const FUNCOES = ['Telão', 'Câmera', 'Fotografia', 'Stories', 'Transmissão'];
+const DEPTS = ['Louvor', 'Infantil', 'Jovens', 'Outro'];
+const KEY = 'escalas_midia_v1';
+const MAX_CHAT = 100;
 
-const APP_V = '1.0.2';
-const KEY = 'escalas_midia_state_v1';
-const MS = localStorage;
-const GOOGLE_CLIENT_ID = 'gocspx-jxxbzq4amhvkeqdmswy32_5_bj03744702271121-qgca995douap8s0ej8piashm1etq602j.apps.googleusercontent.com';
-const SB = '';
-const SBKEY = '';
+const P = id => PEOPLE.find(p => p.id === id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-let online = navigator.onLine;
-let busy = false;
-let dip = null;
-let S = {};
-let PEOPLE = [];
-let me = null;
-let pend = null;
-let err = '';
-let tab = 'home';
-let per = 7;
-let selDay = null;
-let cm = new Date();
+// Data local (evita erro de fuso horário UTC após as 21h no Brasil)
+const isoLocal = d => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+const off = n => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return isoLocal(d);
+};
+const hoje = () => isoLocal(new Date());
+const mesAtual = () => hoje().slice(0, 7);
 
-function base() {
+function seed() {
+  let id = 0;
+  const e = (n, culto, as) => ({
+    id: ++id,
+    date: off(n),
+    time: '18:30',
+    culto,
+    dept: 'Louvor',
+    songs: [],
+    assign: as.map(([who, role, status]) => ({ who, role, status }))
+  });
   return {
-    pessoas: [],
-    senhas: {},
-    escalas: [],
-    avisos: [],
-    pedidos: [],
-    sugestoes: [],
+    escalas: [
+      e(-28, 'Culto da Família', [['julia', 'Telão', 'ok'], ['esther', 'Câmera', 'ok']]),
+      e(-21, 'Culto da Família', [['julia', 'Câmera', 'ok'], ['luan', 'Telão', 'ok']]),
+      e(-14, 'Culto da Família', [['julia', 'Stories', 'ok'], ['esther', 'Telão', 'ok'], ['giovanna', 'Fotografia', 'ok']]),
+      e(-7, 'Culto da Família', [['luan', 'Telão', 'ok'], ['esther', 'Câmera', 'ok'], ['miqueias', 'Stories', 'ok']]),
+      e(4, 'Culto da Família', [['luan', 'Telão', 'pending'], ['julia', 'Câmera', 'pending']]),
+      e(11, 'Culto da Família', [['esther', 'Telão', 'pending'], ['miqueias', 'Câmera', 'pending']])
+    ],
     chat: [],
-    disp: {}
+    nid: 20
   };
 }
 
-function seed() {
-  const hoje = new Date();
-  const fmt = d => d.toISOString().slice(0, 10);
-  const d1 = new Date(hoje); d1.setDate(hoje.getDate() + 2);
-  const d2 = new Date(hoje); d2.setDate(hoje.getDate() + 6);
-  return Object.assign(base(), {
-    pessoas: [
-      { id: 'p1', nome: 'Lucas Silva', apelido: 'Lucas', email: '', funcao: 'Projeção', foto: '' },
-      { id: 'p2', nome: 'Ana Souza', apelido: 'Ana', email: '', funcao: 'Câmera', foto: '' },
-      { id: 'p3', nome: 'Mateus Lima', apelido: 'Mateus', email: '', funcao: 'Transmissão', foto: '' },
-      { id: 'p4', nome: 'Julia Costa', apelido: 'Julia', email: '', funcao: 'Stories / Fotos', foto: '' }
-    ],
-    escalas: [
-      { id: 'e1', data: fmt(d1), hora: '19:00', titulo: 'Culto de Oração', equipe: ['p1', 'p2'], funcoes: { p1: 'Projeção', p2: 'Câmera' } },
-      { id: 'e2', data: fmt(d2), hora: '18:30', titulo: 'Culto de Celebração', equipe: ['p1', 'p3', 'p4'], funcoes: { p1: 'Projeção', p3: 'Transmissão', p4: 'Stories / Fotos' } }
-    ],
-    avisos: [
-      { id: 'a1', titulo: 'Chegar 30 min antes', texto: 'Equipe da mídia precisa chegar 30 minutos antes para passagem de slides e câmera.', autor: 'p1', data: fmt(hoje) }
-    ],
-    chat: [
-      { id: 'c1', autor: 'p1', texto: 'Pessoal, confiram a escala da semana!', hora: '10:00' }
-    ]
-  });
-}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !S.escalas) S = seed();
 
-function P(id) {
-  return (S.pessoas || []).find(p => p.id === id) || { id, nome: 'Membro', apelido: 'Membro', foto: '' };
-}
+let me = null;
+let tab = 'home';
+let err = '';
+let pendLoginId = null;
+let rankFiltro = 'mes'; // 'mes' | 'todos'
+let editingId = null;
+let modalResp = null; // { id, index }
 
-function dn(p) { return (p && (p.apelido || p.nome)) || ''; }
+try { me = sessionStorage.getItem('me_midia'); } catch (e) {}
+if (me && !P(me)) me = null;
 
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-}
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+};
 
-function av(p, sz = 36) {
-  if (p && p.foto) {
-    return `<span class="av" style="width:${sz}px;height:${sz}px"><img src="${esc(p.foto)}" alt="${esc(dn(p))}"></span>`;
-  }
-  const init = (dn(p) || '?').slice(0, 1).toUpperCase();
-  return `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * 0.44)}px">${esc(init)}</span>`;
-}
+const fdata = s => {
+  const [y, m, d] = s.split('-');
+  const dia = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][new Date(+y, +m - 1, +d).getDay()];
+  return { d, m, y, dia };
+};
 
-function decodeJwtPayload(token) {
-  try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
-      '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
-    ).join(''));
-    return JSON.parse(jsonPayload);
-  } catch (e) {
-    return null;
-  }
-}
+const av = (p, sz) => `<span class="av" style="background:${p.cor}${sz ? `;width:${sz}px;height:${sz}px` : ''}" aria-hidden="true">${esc(p.nome[0])}</span>`;
+const sorted = () => [...S.escalas].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+const futuras = () => sorted().filter(e => e.date >= hoje());
 
-function handleGoogleCredential(response) {
-  if (!response || !response.credential) {
-    err = 'Não foi possível validar o login com o Google.';
-    render();
-    return;
-  }
-  const payload = decodeJwtPayload(response.credential);
-  if (!payload || !payload.email) {
-    err = 'Resposta do Google inválida.';
-    render();
-    return;
-  }
-  let user = (S.pessoas || []).find(p => p.email && p.email.toLowerCase() === payload.email.toLowerCase());
-  if (!user) {
-    user = {
-      id: 'g_' + payload.sub,
-      nome: payload.name || payload.email.split('@')[0],
-      apelido: payload.given_name || (payload.name || '').split(' ')[0],
-      email: payload.email,
-      foto: payload.picture || '',
-      google: true
-    };
-    S.pessoas = S.pessoas || [];
-    S.pessoas.push(user);
-    PEOPLE = S.pessoas.filter(p => !p.dev);
-    flush();
-  } else if (payload.picture && !user.foto) {
-    user.foto = payload.picture;
-    flush();
-  }
-  me = user.id;
-  pend = null;
-  err = '';
-  try {
-    MS.setItem('me_midia', me);
-    localStorage.setItem('google_user_midia', JSON.stringify({
-      sub: payload.sub,
-      email: payload.email,
-      name: payload.name,
-      picture: payload.picture
+function ranking() {
+  const c = {};
+  PEOPLE.forEach(p => { c[p.id] = 0; });
+  const h = hoje();
+  const m = mesAtual();
+  S.escalas
+    .filter(e => e.date < h && (rankFiltro === 'todos' || e.date.slice(0, 7) === m))
+    .forEach(e => e.assign.forEach(a => {
+      if (a.status === 'ok' && c[a.who] !== undefined) c[a.who]++;
     }));
-  } catch (er) {}
-  render();
+  return PEOPLE.map(p => ({ p, n: c[p.id] })).sort((a, b) => b.n - a.n || a.p.nome.localeCompare(b.p.nome));
 }
 
-function initGoogleSignIn() {
-  const container = document.getElementById('google-signin-btn');
-  if (!container) return;
-  if (!window.google || !google.accounts || !google.accounts.id) {
-    return;
+function statusPill(a, eId, i, allowChange) {
+  const eu = a.who === me;
+  if (eu && allowChange) {
+    if (a.status === 'ok') return `<button class="pill ok pill-btn" data-resp="${eId}:${i}" title="Toque para alterar">Confirmado</button>`;
+    if (a.status === 'no') return `<button class="pill no pill-btn" data-resp="${eId}:${i}" title="Toque para alterar">Recusado</button>`;
+    return `<button class="pill warn pill-btn" data-resp="${eId}:${i}">Responder</button>`;
   }
-  try {
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: handleGoogleCredential,
-      auto_select: false,
-      cancel_on_tap_outside: true
-    });
-    google.accounts.id.renderButton(container, {
-      theme: 'filled_black',
-      size: 'large',
-      shape: 'pill',
-      text: 'continue_with',
-      locale: 'pt-BR',
-      width: 280
-    });
-  } catch (e) {}
+  if (a.status === 'ok') return '<span class="pill ok">Confirmado</span>';
+  if (a.status === 'no') return '<span class="pill no">Recusado</span>';
+  return '<span class="pill">Aguardando</span>';
 }
 
-function isStandalone() {
-  return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-}
-
-function isB(p) { return false; }
-function devMig() {}
-function flush() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-function diff() { return { ks: [], cAdd: [] }; }
-function poll() {}
-
-const ICO = { cam: '📷', smile: '😀' };
-function lu(name, sz = 16) { return `<span style="font-size:${sz}px;line-height:1">•</span>`; }
-function cardBday() { return ''; }
-function cardBadge() { return ''; }
-function cardAniv() { return ''; }
-function rkCard() { return ''; }
-function rkPts() { return { pts: 0 }; }
-function atribCard() { return ''; }
-function shareCard() { return ''; }
-function musHTML() { return ''; }
-function desForm() { return ''; }
-function cardDesafios() { return ''; }
-function dsL() { return []; }
-function dsMeus() { return []; }
-function dsFeitos() { return []; }
-function pushCard() { return ''; }
-function installCard() { return ''; }
-function nascCard() { return ''; }
-
-function temaCard() {
-  const cor = localStorage.getItem('cor_midia') || 'roxo';
-  const cores = [['roxo','#6d55e0'],['verde','#10b981'],['rosa','#ec4899'],['azul','#3b82f6'],['ambar','#f59e0b'],['vermelho','#ef4444']];
-  const tema = document.documentElement.dataset.tema || 'dark';
-  return `<section class="card">
-    <div class="row between"><h2>Aparência</h2><button class="btn2" data-act="tema">${tema === 'light' ? 'Modo Escuro' : 'Modo Claro'}</button></div>
-    <div class="cor-grid" style="margin-top:10px">${cores.map(([k,hex]) => `<button class="cor-btn ${cor===k?'on':''}" data-act="cor" data-c="${k}"><span class="swatch" style="background:${hex}"></span>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
-  </section>`;
-}
-
-const PT = { desafio: 10 };
-const CFG_CAMPOS = [];
-function CFG() { return {}; }
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      S = Object.assign(base(), parsed);
-    } else {
-      S = seed();
-      flush();
-    }
-    PEOPLE = (S.pessoas || []).filter(p => !p.dev);
-    const savedMe = MS.getItem('me_midia');
-    if (savedMe && (S.pessoas || []).some(p => p.id === savedMe)) {
-      me = savedMe;
-    }
-  } catch (e) {
-    S = seed();
-    PEOPLE = S.pessoas.filter(p => !p.dev);
-  }
-}
-
-function fmtDateBR(iso) {
-  if (!iso) return '';
-  const [y, m, d] = iso.split('-');
-  return d && m ? `${d}/${m}/${y}` : iso;
-}
-
-function downloadICS(escObj) {
-  const dt = (escObj.data || '').replace(/-/g, '');
-  const hr = (escObj.hora || '19:00').replace(':', '') + '00';
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Escalas da Midia//PT-BR',
-    'BEGIN:VEVENT',
-    `SUMMARY:${escObj.titulo || 'Escala da Mídia'}`,
-    `DTSTART:${dt}T${hr}`,
-    `DTEND:${dt}T${hr}`,
-    'END:VEVENT',
-    'END:VCALENDAR'
-  ].join('
-');
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `escala-${escObj.data || 'midia'}.ics`;
-  a.click();
-}
-
-function login() {
-  if (pend) {
-    const p = P(pend);
-    return `<section class="login-box">
-      <h1>Olá, ${esc(dn(p))}</h1>
-      <p class="sub">Digite sua senha para entrar</p>
-      <input type="password" id="login-pwd" placeholder="Sua senha">
-      ${err ? `<p style="color:var(--err);font-size:13px;margin:0;text-align:center">${esc(err)}</p>` : ''}
-      <div class="row" style="justify-content:center">
-        <button class="btn" data-act="entrar">Entrar</button>
-        <button class="btn2" data-act="voltar">Voltar</button>
-      </div>
-    </section>`;
-  }
-  return `<section class="login-box">
-    <h1>Escalas da Mídia</h1>
-    <p class="sub">Escolha seu nome para acessar suas escalas</p>
-    <div class="ppl-grid">
-      ${PEOPLE.map(p => `<button class="ppl-btn" data-act="pick" data-id="${esc(p.id)}">${av(p, 48)}<span>${esc(dn(p))}</span></button>`).join('')}
-    </div>
-  </section>`;
+function escalaHTML(e) {
+  const f = fdata(e.date);
+  const lider = P(me).lider;
+  const as = e.assign.map((a, i) => {
+    const p = P(a.who);
+    if (!p) return '';
+    return `<div class="row sp" style="margin-top:8px"><span class="row">${av(p, 30)}<span>${esc(p.nome)} <span class="mut">${esc(a.role)}</span></span></span>${statusPill(a, e.id, i, true)}</div>`;
+  }).join('');
+  const songs = e.songs && e.songs.length
+    ? `<div class="mut" style="margin-top:10px">Músicas · ${esc(e.dept)}</div><ul class="songs">${e.songs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
+    : `<div class="mut" style="margin-top:10px">Departamento: ${esc(e.dept)}</div>`;
+  const actions = lider
+    ? `<div class="escala-actions"><button class="btn2 btn-sm" data-edit="${e.id}">Editar</button><button class="btn-danger" data-del="${e.id}">Excluir</button></div>`
+    : '';
+  return `<div class="item" style="align-items:flex-start"><div class="date"><span class="mut">${f.dia}</span><b>${f.d}</b></div><div style="flex:1"><div style="font-weight:600">${esc(e.culto)}</div><div class="mut">${f.d}/${f.m} às ${esc(e.time)}</div>${as}${songs}${actions}</div></div>`;
 }
 
 function home() {
-  const user = P(me);
-  const minhas = (S.escalas || []).filter(e => (e.equipe || []).includes(me));
-  return `<section class="card">
-    <div class="row">${av(user, 46)}<div><h2 style="margin:0">Olá, ${esc(dn(user))}!</h2><span class="mut">Você tem ${minhas.length} escala(s)</span></div></div>
-  </section>
-  <section class="card">
-    <h2>Próximas escalas</h2>
-    ${(S.escalas || []).length === 0 ? '<p class="mut">Nenhuma escala cadastrada.</p>' : (S.escalas || []).map(e => `
-      <div class="item" style="margin-bottom:8px">
-        <div class="row between"><strong>${esc(e.titulo)}</strong><span class="badge ${(e.equipe||[]).includes(me)?'ok':''}">${fmtDateBR(e.data)} • ${esc(e.hora)}</span></div>
-        <span class="mut">${(e.equipe || []).map(id => `${esc(dn(P(id)))}${e.funcoes && e.funcoes[id] ? ` (${esc(e.funcoes[id])})` : ''}`).join(', ')}</span>
-        <div class="row" style="margin-top:6px"><button class="btn2" data-act="ics" data-e="${esc(e.id)}">Salvar no calendário</button></div>
-      </div>`).join('')}
-  </section>
-  <section class="card">
-    <h2>Avisos recentes</h2>
-    ${(S.avisos || []).slice(0, 2).map(a => `<div class="item" style="margin-bottom:8px"><strong>${esc(a.titulo)}</strong><span class="mut">${esc(a.texto)}</span></div>`).join('') || '<p class="mut">Sem avisos no momento.</p>'}
-  </section>`;
-}
+  const proximas = futuras().filter(e => e.assign.some(a => a.who === me));
+  const lista = proximas.length
+    ? proximas.map(e => {
+        const idx = e.assign.findIndex(x => x.who === me);
+        const a = e.assign[idx];
+        const f = fdata(e.date);
+        return `<div class="item"><div class="date"><span class="mut">${f.dia}</span><b>${f.d}</b></div><div style="flex:1"><div style="font-weight:600">${esc(e.culto)}</div><div class="mut">${f.d}/${f.m} · ${esc(e.time)} · ${esc(a.role)}</div></div>${statusPill(a, e.id, idx, true)}</div>`;
+      }).join('')
+    : '<p class="mut">Nenhuma escala para você por enquanto.</p>';
 
-function escalasV() { return home(); }
+  const r = ranking();
+  const [a, b, c] = [r[1], r[0], r[2]];
+  const alt = n => Math.max(50, 50 + n * 16);
+  const pod = (x, cor, pos) => `<div class="pod">${av(x.p)}<div style="font-weight:600">${esc(x.p.nome)}</div><div class="mut">${x.n} ${x.n === 1 ? 'escala' : 'escalas'}</div><div class="bar" style="height:${alt(x.n)}px;background:linear-gradient(${cor},rgba(0,0,0,0.05))">${pos}</div></div>`;
+
+  return `<h1>Olá, ${esc(P(me).nome)}</h1>
+    <section class="card">
+      <h2>Próximas escalas</h2>
+      ${lista}
+      <button class="btn2" style="width:100%;margin-top:8px" data-tab="agenda">Ver agenda</button>
+    </section>
+    <section class="card">
+      <h2>Ranking</h2>
+      <div class="filter-row">
+        <button data-rfilter="mes" class="${rankFiltro === 'mes' ? 'on' : ''}">Este mês</button>
+        <button data-rfilter="todos" class="${rankFiltro === 'todos' ? 'on' : ''}">Geral</button>
+      </div>
+      <div class="podium">${pod(a, 'var(--sil)', 2)}${pod(b, 'var(--gold)', 1)}${pod(c, 'var(--bro)', 3)}</div>
+      ${r.slice(3).map((x, i) => `<div class="item row"><span class="mut">${i + 4}</span>${av(x.p, 34)}<span style="flex:1">${esc(x.p.nome)}</span><span class="mut">${x.n} ${x.n === 1 ? 'escala' : 'escalas'}</span></div>`).join('')}
+      <p class="mut" style="margin:10px 0 0">Conta cada escala confirmada que já aconteceu.</p>
+    </section>`;
+}
 
 function agenda() {
-  const year = cm.getFullYear(), month = cm.getMonth();
-  const mesNome = cm.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const diasComEscala = new Set((S.escalas || []).map(e => e.data));
-  let grid = '';
-  for (let d = 1; d <= daysInMonth; d++) {
-    const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    grid += `<button class="cal-d ${diasComEscala.has(iso)?'has':''} ${selDay===iso?'sel':''}" data-act="day" data-d="${iso}">${d}</button>`;
-  }
-  const doDia = selDay ? (S.escalas || []).filter(e => e.data === selDay) : [];
-  return `<section class="card">
-    <div class="cal-head">
-      <button class="btn2" data-act="mes" data-n="-1">◀</button>
-      <strong style="text-transform:capitalize">${esc(mesNome)}</strong>
-      <button class="btn2" data-act="mes" data-n="1">▶</button>
-    </div>
-    <div class="cal-grid">${grid}</div>
-  </section>
-  <section class="card">
-    <h2>${selDay ? `Escalas de ${fmtDateBR(selDay)}` : 'Selecione um dia'}</h2>
-    ${doDia.length ? doDia.map(e => `<div class="item"><strong>${esc(e.titulo)}</strong><span class="mut">${esc(e.hora)}</span></div>`).join('') : '<p class="mut">Nenhuma escala para este dia.</p>'}
-  </section>`;
-}
+  const lider = P(me).lider;
+  const ed = editingId ? S.escalas.find(x => x.id === editingId) : null;
+  const assignMap = {};
+  if (ed) ed.assign.forEach(a => { assignMap[a.who] = a.role; });
 
-function avisos() {
-  return `<section class="card">
-    <h2>Avisos da equipe</h2>
-    <div class="row" style="margin-bottom:10px;flex-direction:column;align-items:stretch">
-      <input id="av-tit" placeholder="Título do aviso">
-      <textarea id="av-txt" rows="2" placeholder="Escreva o aviso..."></textarea>
-      <button class="btn" data-act="add-aviso">Publicar aviso</button>
-    </div>
-    ${(S.avisos || []).map(a => `<div class="item" style="margin-bottom:8px"><strong>${esc(a.titulo)}</strong><span class="mut">${esc(a.texto)}</span><span class="mut" style="font-size:11px">Por ${esc(dn(P(a.autor)))} • ${fmtDateBR(a.data)}</span></div>`).join('') || '<p class="mut">Nenhum aviso.</p>'}
-  </section>`;
+  const form = lider
+    ? `<section class="card">
+        <h2>${ed ? 'Editar escala' : 'Criar escala'}</h2>
+        <label for="f-date">Dia</label>
+        <input type="date" id="f-date" min="${ed ? '' : hoje()}" value="${ed ? esc(ed.date) : ''}">
+        <label for="f-time">Horário</label>
+        <input type="time" id="f-time" value="${ed ? esc(ed.time) : '18:30'}">
+        <label for="f-culto">Nome do culto</label>
+        <input id="f-culto" placeholder="Culto da Família" value="${ed ? esc(ed.culto) : ''}">
+        <label for="f-dept">Departamento</label>
+        <select id="f-dept">${DEPTS.map(d => `<option ${ed && ed.dept === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
+        <label for="f-songs">Músicas (uma por linha)</label>
+        <textarea id="f-songs">${ed && ed.songs ? esc(ed.songs.join('
+')) : ''}</textarea>
+        <label>Quem vai servir</label>
+        ${PEOPLE.map(p => {
+          const checked = assignMap[p.id] ? 'checked' : '';
+          const role = assignMap[p.id] || FUNCOES[0];
+          return `<div class="row" style="margin-bottom:6px">
+            <label class="row" style="margin:0;flex:1;color:var(--tx)">
+              <input type="checkbox" style="width:auto" data-who="${p.id}" ${checked}>${esc(p.nome)}
+            </label>
+            <select data-role="${p.id}" style="width:130px">${FUNCOES.map(f => `<option ${role === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
+          </div>`;
+        }).join('')}
+        <div class="err" id="err">${esc(err)}</div>
+        <button class="btn" id="criar">${ed ? 'Salvar alterações' : 'Criar escala'}</button>
+        ${ed ? '<button class="btn2" style="width:100%;margin-top:8px" id="cancel-edit">Cancelar edição</button>' : ''}
+      </section>`
+    : '';
+
+  const todas = futuras().map(e => escalaHTML(e)).join('') || `<p class="mut">Nenhuma escala marcada. ${lider ? 'Crie a primeira acima.' : ''}</p>`;
+  return `<h1>Agenda</h1>${form}<section class="card"><h2>Próximos cultos</h2>${todas}</section>`;
 }
 
 function chat() {
-  return `<section class="card">
-    <h2>Chat da mídia</h2>
-    <div class="chat-list">
-      ${(S.chat || []).map(m => `<div class="msg ${m.autor===me?'me':''}"><strong style="font-size:11px">${esc(dn(P(m.autor)))} • ${esc(m.hora||'')}</strong><div>${esc(m.texto)}</div></div>`).join('')}
-    </div>
-    <div class="row" style="margin-top:10px">
-      <input id="chat-in" placeholder="Digite sua mensagem...">
-      <button class="btn" data-act="send-chat">Enviar</button>
-    </div>
-  </section>`;
+  const m = S.chat.map((x, idx) => {
+    const p = P(x.who);
+    if (!p) return '';
+    const h = new Date(x.t);
+    const podeApagar = x.who === me || P(me).lider;
+    const delBtn = podeApagar ? `<button class="msg-del" data-delmsg="${idx}" title="Apagar mensagem" aria-label="Apagar mensagem">Apagar</button>` : '';
+    return `<div class="msg ${x.who === me ? 'me' : ''}">
+      <div class="msg-head">
+        <small>${esc(p.nome)} · ${h.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${h.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small>
+        ${delBtn}
+      </div>
+      ${esc(x.text)}
+    </div>`;
+  }).join('') || '<p class="mut">Sem mensagens ainda. Escreva a primeira.</p>';
+
+  return `<h1>Chat</h1>
+    <div class="chat" id="chat-list">${m}</div>
+    <div class="send">
+      <input id="msg" placeholder="Mensagem" aria-label="Mensagem">
+      <button class="btn" id="enviar">Enviar</button>
+    </div>`;
 }
 
 function perfil() {
-  const user = P(me);
-  return `<section class="card">
-    <div class="row">${av(user, 56)}<div><h2 style="margin:0">${esc(user.nome)}</h2><span class="mut">${esc(user.email || user.funcao || 'Equipe de Mídia')}</span></div></div>
-    <div style="margin-top:14px"><button class="btn2" data-act="sair">Sair da conta</button></div>
-  </section>${temaCard()}`;
+  const p = P(me);
+  return `<h1>Perfil</h1>
+    <section class="card row">${av(p, 56)}<div><div style="font-weight:600">${esc(p.nome)}</div><div class="mut">${esc(p.sub || 'Ministério de Mídias Sociais')}</div></div></section>
+    <button class="btn2" style="width:100%" id="sair">Trocar de pessoa</button>`;
 }
 
-function pedidos() { return `<section class="card"><h2>Pedidos</h2><p class="mut">Nenhum pedido pendente.</p></section>`; }
-function sugestoes() { return `<section class="card"><h2>Sugestões</h2><p class="mut">Em breve.</p></section>`; }
-function metricas() { return `<section class="card"><h2>Métricas</h2><p class="mut">Total de escalas: ${(S.escalas||[]).length}</p></section>`; }
-function equipe() { return `<section class="card"><h2>Equipe</h2>${PEOPLE.map(p => `<div class="row item" style="margin-bottom:8px;flex-direction:row">${av(p,34)}<strong>${esc(p.nome)}</strong></div>`).join('')}</section>`; }
-function gerenciar() { return equipe(); }
-function notificacoes() { return `<section class="card"><h2>Notificações</h2><p class="mut">Tudo em dia.</p></section>`; }
-function disponibilidade() { return `<section class="card"><h2>Disponibilidade</h2><p class="mut">Configure seus dias disponíveis.</p></section>`; }
+function login() {
+  if (pendLoginId) {
+    const p = P(pendLoginId);
+    return `<h1>${esc(p.nome)}</h1>
+      <p class="mut">${esc(p.sub || '')}</p>
+      <label for="pw">Senha</label>
+      <input type="password" id="pw" autocomplete="off">
+      <div class="err" id="err">${esc(err)}</div>
+      <button class="btn" id="entrar">Entrar</button>
+      <button class="btn2" style="width:100%;margin-top:10px" id="voltar">Voltar</button>`;
+  }
+  return `<h1>Quem é você?</h1>
+    <div class="who">
+      ${PEOPLE.map(p => `<button data-pick="${p.id}">${av(p)}<span><b>${esc(p.nome)}</b>${p.sub ? `<br><span class="mut">${esc(p.sub)}</span>` : ''}</span></button>`).join('')}
+    </div>`;
+}
 
-function render() {
+function modalHTML() {
+  if (!modalResp) return '';
+  const e = S.escalas.find(x => x.id === modalResp.id);
+  if (!e) return '';
+  const a = e.assign[modalResp.index];
+  if (!a) return '';
+  const f = fdata(e.date);
+  return `<div class="modal-backdrop" id="modal-bg">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">${esc(e.culto)}</h2>
+      <p class="mut" style="margin:4px 0 0">${f.dia}, ${f.d}/${f.m} às ${esc(e.time)} · ${esc(a.role)}</p>
+      <p style="margin:12px 0 0">Você vai poder cumprir essa escala?</p>
+      <div class="modal-actions">
+        <button class="btn" id="m-ok">Confirmar presença</button>
+        <button class="btn-danger" style="padding:12px;font-size:15px;border-radius:16px" id="m-no">Recusar escala</button>
+        <button class="btn2" id="m-cancel">Fechar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(focusId) {
   const app = document.getElementById('app');
-  if (!app) return;
   if (!me) {
-    document.body.className = 'lg';
-    const googleBox = `<div class="g-login-wrap"><div class="g-login-sep">ou entre com</div><div id="google-signin-btn"></div>${err ? `<p style="color:#ff6b6b;font-size:13px;margin:0">${esc(err)}</p>` : ''}</div>`;
-    app.innerHTML = login() + googleBox;
-    initGoogleSignIn();
+    app.className = '';
+    app.innerHTML = login();
+    bind();
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) el.focus();
+    }
     return;
   }
-  document.body.className = '';
-  const views = { home, escalas: escalasV, agenda, avisos, pedidos, sugestoes, metricas, equipe, chat, perfil, gerenciar, notificacoes, disponibilidade };
-  const body = (views[tab] || home)();
-  const top = `<header class="top"><span class="row"><b>Escalas da Mídia</b></span><div class="row" style="gap:6px"><button class="btn2 ib" data-act="go" data-t="perfil" aria-label="Perfil">${av(P(me),30)}</button></div></header>`;
-  const tabs = `<nav class="tabs" aria-label="Navegação">${[['home','Início'],['agenda','Agenda'],['avisos','Avisos'],['chat','Chat'],['perfil','Perfil']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="go" data-t="${k}">${l}</button>`).join('')}</nav>`;
-  app.innerHTML = top + `<div class="pg pg-${tab}">${body}</div>` + tabs;
+  app.className = tab === 'chat' ? 'chat-page' : '';
+  const body = { home, agenda, chat, perfil }[tab]();
+  const nav = `<nav class="tabs" aria-label="Seções">${[['home', 'Home'], ['agenda', 'Agenda'], ['chat', 'Chat'], ['perfil', 'Perfil']].map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
+  app.innerHTML = body + nav + modalHTML();
+  bind();
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el) el.focus();
+  }
 }
 
-document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]');
-  if (!el) return;
-  const act = el.dataset.act;
-  if (act === 'go') { tab = el.dataset.t; render(); }
-  else if (act === 'pick') {
-    const id = el.dataset.id;
-    if (S.senhas && S.senhas[id]) { pend = id; err = ''; render(); }
-    else { me = id; try { MS.setItem('me_midia', me); } catch (er) {} render(); }
+function go(t) {
+  tab = t;
+  err = '';
+  editingId = null;
+  modalResp = null;
+  render();
+  if (t === 'chat') {
+    requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+  } else {
+    window.scrollTo(0, 0);
   }
-  else if (act === 'entrar') {
-    const pwd = (document.getElementById('login-pwd') || {}).value || '';
-    if (S.senhas && S.senhas[pend] === pwd) {
-      me = pend; pend = null; err = '';
-      try { MS.setItem('me_midia', me); } catch (er) {}
-    } else {
-      err = 'Senha incorreta.';
-    }
-    render();
-  }
-  else if (act === 'voltar') { pend = null; err = ''; render(); }
-  else if (act === 'sair') {
-    me = null; pend = null;
-    try {
-      MS.removeItem('me_midia');
-      localStorage.removeItem('google_user_midia');
-    } catch (er) {}
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.disableAutoSelect();
-    }
-    render();
-  }
-  else if (act === 'per') { per = +el.dataset.n; render(); }
-  else if (act === 'day') { selDay = selDay === el.dataset.d ? null : el.dataset.d; render(); }
-  else if (act === 'mes') { cm.setMonth(cm.getMonth() + (+el.dataset.n)); render(); }
-  else if (act === 'cor') {
-    const c = el.dataset.c;
-    document.documentElement.dataset.cor = c;
-    try { localStorage.setItem('cor_midia', c); } catch (er) {}
-    render();
-  }
-  else if (act === 'tema') {
-    const next = document.documentElement.dataset.tema === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.tema = next;
-    try { localStorage.setItem('tema_midia', next); } catch (er) {}
-    render();
-  }
-  else if (act === 'ics') {
-    const escObj = (S.escalas || []).find(x => String(x.id) === String(el.dataset.e));
-    if (escObj) downloadICS(escObj);
-  }
-  else if (act === 'add-aviso') {
-    const tit = (document.getElementById('av-tit') || {}).value?.trim();
-    const txt = (document.getElementById('av-txt') || {}).value?.trim();
-    if (tit && txt) {
-      S.avisos = S.avisos || [];
-      S.avisos.unshift({ id: 'a' + Date.now(), titulo: tit, texto: txt, autor: me, data: new Date().toISOString().slice(0, 10) });
-      flush();
-      render();
-    }
-  }
-  else if (act === 'send-chat') {
-    const inp = document.getElementById('chat-in');
-    const txt = inp?.value?.trim();
-    if (txt) {
-      const now = new Date();
-      const hora = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-      S.chat = S.chat || [];
-      S.chat.push({ id: 'c' + Date.now(), autor: me, texto: txt, hora });
-      flush();
-      render();
-    }
-  }
-});
+}
 
-loadState();
+function bind() {
+  const q = s => document.querySelectorAll(s);
+
+  q('[data-tab]').forEach(b => { b.onclick = () => go(b.dataset.tab); });
+
+  q('[data-rfilter]').forEach(b => {
+    b.onclick = () => {
+      rankFiltro = b.dataset.rfilter;
+      render();
+    };
+  });
+
+  q('[data-pick]').forEach(b => {
+    b.onclick = () => {
+      const p = P(b.dataset.pick);
+      if (p.lider) {
+        pendLoginId = p.id;
+        err = '';
+        render('pw');
+      } else {
+        entrar(p.id);
+      }
+    };
+  });
+
+  const v = document.getElementById('voltar');
+  if (v) v.onclick = () => { pendLoginId = null; err = ''; render(); };
+
+  const en = document.getElementById('entrar');
+  if (en) {
+    const tentar = () => {
+      const pw = document.getElementById('pw');
+      if (pw.value === SENHA_LIDER) {
+        const id = pendLoginId;
+        pendLoginId = null;
+        entrar(id);
+      } else {
+        err = 'Senha incorreta.';
+        document.getElementById('err').textContent = err;
+        pw.select();
+        pw.focus();
+      }
+    };
+    en.onclick = tentar;
+    document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') tentar(); };
+  }
+
+  q('[data-resp]').forEach(b => {
+    b.onclick = () => {
+      const [id, i] = b.dataset.resp.split(':');
+      modalResp = { id: Number(id), index: Number(i) };
+      render();
+    };
+  });
+
+  const mBg = document.getElementById('modal-bg');
+  if (mBg) {
+    mBg.onclick = e => { if (e.target === mBg) { modalResp = null; render(); } };
+    document.getElementById('m-cancel').onclick = () => { modalResp = null; render(); };
+    document.getElementById('m-ok').onclick = () => {
+      const e = S.escalas.find(x => x.id === modalResp.id);
+      if (e && e.assign[modalResp.index]) e.assign[modalResp.index].status = 'ok';
+      modalResp = null;
+      save();
+      render();
+    };
+    document.getElementById('m-no').onclick = () => {
+      const e = S.escalas.find(x => x.id === modalResp.id);
+      if (e && e.assign[modalResp.index]) e.assign[modalResp.index].status = 'no';
+      modalResp = null;
+      save();
+      render();
+    };
+  }
+
+  q('[data-edit]').forEach(b => {
+    b.onclick = () => {
+      editingId = Number(b.dataset.edit);
+      err = '';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+
+  const cancelEdit = document.getElementById('cancel-edit');
+  if (cancelEdit) {
+    cancelEdit.onclick = () => {
+      editingId = null;
+      err = '';
+      render();
+    };
+  }
+
+  q('[data-del]').forEach(b => {
+    b.onclick = () => {
+      const id = Number(b.dataset.del);
+      if (confirm('Tem certeza que deseja excluir esta escala?')) {
+        S.escalas = S.escalas.filter(x => x.id !== id);
+        if (editingId === id) editingId = null;
+        save();
+        render();
+      }
+    };
+  });
+
+  const cr = document.getElementById('criar');
+  if (cr) {
+    cr.onclick = () => {
+      const d = document.getElementById('f-date').value;
+      const t = document.getElementById('f-time').value;
+      const c = document.getElementById('f-culto').value.trim();
+      const dept = document.getElementById('f-dept').value;
+      const as = [...q('[data-who]')].filter(x => x.checked).map(x => ({
+        who: x.dataset.who,
+        role: document.querySelector(`[data-role="${x.dataset.who}"]`).value,
+        status: 'pending'
+      }));
+
+      if (!d || !t || !c) {
+        err = 'Preencha dia, horário e nome do culto.';
+        document.getElementById('err').textContent = err;
+        return;
+      }
+      if (!as.length) {
+        err = 'Escolha pelo menos uma pessoa para servir.';
+        document.getElementById('err').textContent = err;
+        return;
+      }
+      const duplicada = S.escalas.some(x => x.id !== editingId && x.date === d && x.time === t && x.culto.toLowerCase() === c.toLowerCase());
+      if (duplicada) {
+        err = 'Já existe uma escala com esse mesmo culto, dia e horário.';
+        document.getElementById('err').textContent = err;
+        return;
+      }
+
+      const songs = document.getElementById('f-songs').value.split('
+').map(s => s.trim()).filter(Boolean);
+
+      if (editingId) {
+        const alvo = S.escalas.find(x => x.id === editingId);
+        if (alvo) {
+          // Mantém status anterior se a pessoa já estava escalada
+          const oldStatus = {};
+          alvo.assign.forEach(a => { oldStatus[a.who] = a.status; });
+          alvo.date = d;
+          alvo.time = t;
+          alvo.culto = c;
+          alvo.dept = dept;
+          alvo.songs = songs;
+          alvo.assign = as.map(a => ({ ...a, status: oldStatus[a.who] || 'pending' }));
+        }
+        editingId = null;
+      } else {
+        S.escalas.push({ id: ++S.nid, date: d, time: t, culto: c, dept, songs, assign: as });
+      }
+      save();
+      err = '';
+      render();
+    };
+  }
+
+  const en2 = document.getElementById('enviar');
+  if (en2) {
+    const m = document.getElementById('msg');
+    const enviarMsg = () => {
+      const x = m.value.trim();
+      if (!x) return;
+      S.chat.push({ who: me, text: x, t: Date.now() });
+      if (S.chat.length > MAX_CHAT) S.chat = S.chat.slice(-MAX_CHAT);
+      save();
+      render('msg');
+      requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+    };
+    en2.onclick = enviarMsg;
+    m.onkeydown = e => { if (e.key === 'Enter') enviarMsg(); };
+  }
+
+  q('[data-delmsg]').forEach(b => {
+    b.onclick = () => {
+      const idx = Number(b.dataset.delmsg);
+      S.chat.splice(idx, 1);
+      save();
+      render();
+    };
+  });
+
+  const sa = document.getElementById('sair');
+  if (sa) {
+    sa.onclick = () => {
+      me = null;
+      pendLoginId = null;
+      editingId = null;
+      modalResp = null;
+      try { sessionStorage.removeItem('me_midia'); } catch (e) {}
+      render();
+    };
+  }
+}
+
+function entrar(id) {
+  me = id;
+  tab = 'home';
+  err = '';
+  try { sessionStorage.setItem('me_midia', id); } catch (e) {}
+  render();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
 render();
