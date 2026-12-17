@@ -1,4 +1,4 @@
-const CACHE_NAME = 'escalas-midia-v3';
+const CACHE_NAME = 'escalas-midia-v4';
 const ASSETS = [
   './',
   './index.html',

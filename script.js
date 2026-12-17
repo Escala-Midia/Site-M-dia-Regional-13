@@ -177,8 +177,7 @@ function agenda() {
         <label for="f-dept">Departamento</label>
         <select id="f-dept">${DEPTS.map(d => `<option ${ed && ed.dept === d ? 'selected' : ''}>${d}</option>`).join('')}</select>
         <label for="f-songs">Músicas (uma por linha)</label>
-        <textarea id="f-songs">${ed && ed.songs ? esc(ed.songs.join('
-')) : ''}</textarea>
+        <textarea id="f-songs">${ed && ed.songs ? esc(ed.songs.join('\n')) : ''}</textarea>
         <label>Quem vai servir</label>
         ${PEOPLE.map(p => {
           const checked = assignMap[p.id] ? 'checked' : '';
@@ -440,8 +439,7 @@ function bind() {
         return;
       }
 
-      const songs = document.getElementById('f-songs').value.split('
-').map(s => s.trim()).filter(Boolean);
+      const songs = document.getElementById('f-songs').value.split('\n').map(s => s.trim()).filter(Boolean);
 
       if (editingId) {
         const alvo = S.escalas.find(x => x.id === editingId);
