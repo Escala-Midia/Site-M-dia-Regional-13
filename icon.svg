@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Escalas da Mídia">
+  <rect width="512" height="512" rx="112" fill="#08182C"/>
+  <rect x="23" y="23" width="466" height="466" rx="96" fill="#0E2847" stroke="#183E6C" stroke-width="8"/>
+  <rect x="102" y="140" width="308" height="282" rx="46" fill="#040C18" opacity="0.62"/>
+  <rect x="102" y="128" width="308" height="282" rx="46" fill="#F4F7FC"/>
+  <path d="M102 174c0-25.4 20.6-46 46-46h216c25.4 0 46 20.6 46 46v42H102v-42Z" fill="#F26522"/>
+  <rect x="102" y="206" width="308" height="10" fill="#D04C12"/>
+  <rect x="162" y="90" width="34" height="74" rx="17" fill="#08182C"/>
+  <rect x="169" y="97" width="20" height="60" rx="10" fill="#FF853E"/>
+  <rect x="316" y="90" width="34" height="74" rx="17" fill="#08182C"/>
+  <rect x="323" y="97" width="20" height="60" rx="10" fill="#FF853E"/>
+  <path d="M218 258l108 55-108 55V258Z" fill="#0E2847"/>
+  <path d="M358 242l18 18-18 18-18-18Z" fill="#38BDF8"/>
+  <circle cx="154" cy="358" r="16" fill="#F26522"/>
+</svg>
